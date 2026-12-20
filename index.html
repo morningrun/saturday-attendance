@@ -218,6 +218,7 @@
                     <select id="venue-preset-select" onchange="onVenuePresetChange()">
                         <option value="부천종합운동장">부천종합운동장</option>
                         <option value="인천대공원">인천대공원</option>
+                        <option value="서운체육공원">서운체육공원</option>
                         <option value="custom">직접 입력</option>
                     </select>
                     <input type="text" id="venue-custom-input" placeholder="기타 장소 입력" class="hidden">
@@ -601,7 +602,7 @@
                 btn.className = `saturday-item-btn ${isSelected ? 'active' : ''}`;
                 btn.innerHTML = `
                     <span class="saturday-date-text">${titleText}</span>
-                    <span class="saturday-stat-badge">총 ${st.total}명 (참석(운동): ${st.workout}, 참석: ${st.attend}, 대회: ${st.comp})</span>
+                    <span class="sunday-stat-badge">총 ${st.total}명 (참석(운동): ${st.workout}, 참석: ${st.attend}, 대회: ${st.comp})</span>
                 `;
                 btn.onclick = () => { selectedDateStr = dStr; safeStorageSet('todal_selected_date', dStr); renderSaturdayVerticalList(); };
             }
