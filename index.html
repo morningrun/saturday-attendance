@@ -291,7 +291,7 @@
 <div id="save-toast" class="save-toast" role="status" aria-live="polite"></div>
 
 <script>
-    const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbypei2z4_Q-R4Npa6YjFyh1-qPeu75RJv_Tc6eh0wQ0LPSA91uFyodp7W1Ms8gMZZ4Ewg/exec ";
+    const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbypei2z4_Q-R4Npa6YjFyh1-qPeu75RJv_Tc6eh0wQ0LPSA91uFyodp7W1Ms8gMZZ4Ewg/exec";
 
     const DEFAULT_MEMBERS = [
         { name: "곽병우" }, { name: "김경기" }, { name: "김미향" }, { name: "김은성" },
@@ -311,7 +311,7 @@
         el.textContent = message;
         el.classList.add('show');
         clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => el.classList.remove('show'), 1800);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
     }
 
     function safeStorageGet(key) {
@@ -927,6 +927,15 @@
         });
     })();
 
+    async function postToAppsScript(payload) {
+        return fetch(GOOGLE_SCRIPT_URL, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify(payload)
+        });
+    }
+
     async function syncAdminStateToServer(action, payload = {}, pendingKey = "") {
         if (!GOOGLE_SCRIPT_URL) return;
         const ts = Date.now();
@@ -935,22 +944,18 @@
             safeStorageSet('todal_pending_admin_v26', JSON.stringify(pendingAdminMap));
         }
         try {
-            await fetch(GOOGLE_SCRIPT_URL, {
-                method: "POST",
-                mode: "no-cors",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                    action,
-                    adminPassword,
-                    ...payload
-                })
+            await postToAppsScript({
+                action,
+                adminPassword,
+                ...payload
             });
             if (pendingKey && pendingAdminMap[pendingKey] === ts) {
                 delete pendingAdminMap[pendingKey];
                 safeStorageSet('todal_pending_admin_v26', JSON.stringify(pendingAdminMap));
             }
         } catch (e) {
-            showSaveToast("시트 동기화 대기 중");
+            console.warn("시트 저장 실패:", action, e);
+            showSaveToast("시트 전송 실패 (네트워크/배포 확인)");
         }
     }
 
@@ -971,7 +976,7 @@
         if (!venue) delete saturdayVenues[dateKey];
         else saturdayVenues[dateKey] = venue;
         safeStorageSet('todal_venues_v26', JSON.stringify(saturdayVenues));
-        showSaveToast("장소가 시트에 저장되었습니다.");
+        showSaveToast("장소 저장 요청됨");
         renderAdminVenueList();
         renderSaturdayVerticalList();
         syncAdminStateToServer("saveVenues", { venues: saturdayVenues }, "venues");
@@ -981,7 +986,7 @@
         if (!isAdminLoggedIn) return;
         delete saturdayVenues[normalizeKoreanFullDate(dateKey)];
         safeStorageSet('todal_venues_v26', JSON.stringify(saturdayVenues));
-        showSaveToast("장소가 삭제되었습니다.");
+        showSaveToast("장소 삭제 요청됨");
         renderAdminVenueList();
         renderSaturdayVerticalList();
         syncAdminStateToServer("saveVenues", { venues: saturdayVenues }, "venues");
@@ -1031,7 +1036,7 @@
         const mode = document.getElementById('year-visibility-select').value;
         yearStatsVisibility[year] = mode === 'show';
         safeStorageSet('todal_stats_year_visibility_v26', JSON.stringify(yearStatsVisibility));
-        showSaveToast(`${year}년 누적현황 설정 저장됨`);
+        showSaveToast(`${year}년 누적현황 설정 저장 요청됨`);
         applyStatsTabVisibility();
         renderStats();
         syncAdminStateToServer("saveYearVisibility", { yearStatsVisibility }, "yearStatsVisibility");
@@ -1088,7 +1093,7 @@
         }
 
         safeStorageSet('todal_events_v26', JSON.stringify(dateEvents));
-        showSaveToast("행사 설정이 시트에 저장되었습니다.");
+        showSaveToast("행사 설정 저장 요청됨");
         resetEventForm();
         renderAdminEventList();
         renderSaturdayVerticalList();
@@ -1101,7 +1106,7 @@
         delete dateEvents[normalizedKey];
         if (editingEventKey === normalizedKey) resetEventForm();
         safeStorageSet('todal_events_v26', JSON.stringify(dateEvents));
-        showSaveToast("행사가 삭제되었습니다.");
+        showSaveToast("행사 삭제 요청됨");
         renderAdminEventList();
         renderSaturdayVerticalList();
         syncAdminStateToServer("saveEvents", { events: dateEvents }, "events");
@@ -1136,7 +1141,7 @@
         adminPassword = nextPwd;
         safeStorageSet('todal_admin_pwd', nextPwd);
         document.getElementById('new-admin-password').value = '';
-        showSaveToast("비밀번호가 시트에 저장되었습니다.");
+        showSaveToast("비밀번호 변경 요청됨");
         alert("비밀번호가 변경되었습니다.");
         syncAdminStateToServer("savePassword", { adminPassword: prevPwd, password: nextPwd }, "password");
     }
@@ -1150,7 +1155,7 @@
         sortMembers();
         safeStorageSet('todal_members_v26', JSON.stringify(globalMembers));
         document.getElementById('new-member-name').value = '';
-        showSaveToast(`${name} 회원 추가됨`);
+        showSaveToast(`${name} 회원 추가 요청됨`);
         renderAdminMemberList();
         renderSaturdayVerticalList();
         syncAdminStateToServer("saveMembers", { members: globalMembers }, "members");
@@ -1161,7 +1166,7 @@
         if (!confirm(`${name} 회원을 삭제할까요?`)) return;
         globalMembers = globalMembers.filter(m => m.name !== name);
         safeStorageSet('todal_members_v26', JSON.stringify(globalMembers));
-        showSaveToast(`${name} 회원 삭제됨`);
+        showSaveToast(`${name} 회원 삭제 요청됨`);
         renderAdminMemberList();
         renderSaturdayVerticalList();
         syncAdminStateToServer("saveMembers", { members: globalMembers }, "members");
@@ -1205,19 +1210,17 @@
     async function syncLogsToServer(name, date, score, month) {
         if (!GOOGLE_SCRIPT_URL) return;
         try {
-            await fetch(GOOGLE_SCRIPT_URL, {
-                method: "POST",
-                mode: "no-cors",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ action: "saveLog", name, date, score, month })
-            });
+            await postToAppsScript({ action: "saveLog", name, date, score, month });
             const key = normalizeKoreanFullDate(date) + "_" + name;
             const pending = pendingLogMap[key];
             if (pending && pending.score === score && pending.month === month) {
                 delete pendingLogMap[key];
                 safeStorageSet('todal_pending_logs_v26', JSON.stringify(pendingLogMap));
             }
-        } catch (e) {}
+        } catch (e) {
+            console.warn("출석 저장 실패:", e);
+            showSaveToast("출석 시트 전송 실패");
+        }
     }
 
     function mergeLogsWithPending(serverLogs) {
@@ -1276,7 +1279,9 @@
                 adminPassword = data.adminPassword.trim();
                 safeStorageSet('todal_admin_pwd', adminPassword);
             }
-        } catch (e) {}
+        } catch (e) {
+            console.warn("서버 데이터 로드 실패:", e);
+        }
 
         initYearStatsControls();
         applyStatsTabVisibility();
