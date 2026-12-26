@@ -44,8 +44,11 @@
         .main-title-box { text-align: center; margin: 4px 0 8px 0; }
         .main-title { font-size: 1.45rem; font-weight: 800; color: var(--primary); letter-spacing: -0.5px; }
 
-        .admin-status-bar { display: flex; justify-content: space-between; align-items: center; background: #eff6ff; border: 1.5px solid #93c5fd; color: #1e40af; padding: 6px 10px; border-radius: 8px; margin-bottom: 8px; font-size: 0.78rem; font-weight: 800; }
-        .admin-logout-btn { background: #1e40af; color: #ffffff; border: none; border-radius: 5px; padding: 4px 8px; font-size: 0.72rem; font-weight: 800; cursor: pointer; }
+        .admin-status-bar { display: flex; justify-content: space-between; align-items: center; background: #eff6ff; border: 1.5px solid #93c5fd; color: #1e40af; padding: 6px 10px; border-radius: 8px; margin-bottom: 8px; font-size: 0.78rem; font-weight: 800; gap: 8px; }
+        .admin-logout-btn { background: #1e40af; color: #ffffff; border: none; border-radius: 5px; padding: 4px 8px; font-size: 0.72rem; font-weight: 800; cursor: pointer; flex-shrink: 0; }
+
+        .save-toast { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); background: rgba(15, 23, 42, 0.92); color: #ffffff; padding: 8px 14px; border-radius: 999px; font-size: 0.8rem; font-weight: 700; z-index: 999; box-shadow: 0 6px 18px rgba(0,0,0,0.22); opacity: 0; pointer-events: none; transition: opacity 0.2s ease; }
+        .save-toast.show { opacity: 1; }
 
         .tab-group { display: flex; gap: 6px; margin-bottom: 10px; background: #cbd5e1; padding: 3px; border-radius: 10px; position: sticky; top: 4px; z-index: 10; backdrop-filter: blur(8px); }
         .tab-btn { flex: 1; padding: 8px 4px; font-size: 0.88rem; border: none; background: transparent; color: var(--text-sub); font-weight: 700; border-radius: 8px; cursor: pointer; transition: all 0.2s; text-align: center; }
@@ -177,7 +180,7 @@
     </div>
 
     <div id="admin-status-bar" class="admin-status-bar hidden">
-        <span>🔐 관리자 모드 (출석체크·장소·연도설정 활성)</span>
+        <span>🔐 관리자 모드 (출석체크·장소·연도설정 활성 · 시트 공용)</span>
         <button type="button" class="admin-logout-btn" onclick="logoutAdminMode()">로그아웃</button>
     </div>
 
@@ -285,8 +288,10 @@
     </div>
 </div>
 
+<div id="save-toast" class="save-toast" role="status" aria-live="polite"></div>
+
 <script>
-    const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyBuaCjALaahnDGD20jCDrfwiqTb02tGf2ZtpTS2-W6aZaFtEedvSsjvLLSjG0g6eXJnw/exec";
+    const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbypei2z4_Q-R4Npa6YjFyh1-qPeu75RJv_Tc6eh0wQ0LPSA91uFyodp7W1Ms8gMZZ4Ewg/exec ";
 
     const DEFAULT_MEMBERS = [
         { name: "곽병우" }, { name: "김경기" }, { name: "김미향" }, { name: "김은성" },
@@ -299,11 +304,36 @@
         { name: "조성국" }, { name: "최순규" }, { name: "최잔디" }, { name: "황연성" }
     ];
 
+    let toastTimer = null;
+    function showSaveToast(message) {
+        const el = document.getElementById('save-toast');
+        if (!el) return;
+        el.textContent = message;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 1800);
+    }
+
     function safeStorageGet(key) {
         try { return window.localStorage.getItem(key); } catch (e) { return null; }
     }
     function safeStorageSet(key, val) {
-        try { window.localStorage.setItem(key, val); } catch (e) {}
+        try {
+            window.localStorage.setItem(key, val);
+            return true;
+        } catch (e) {
+            showSaveToast("저장소 접근 실패(시크릿/용량 확인)");
+            return false;
+        }
+    }
+    function safeJsonParse(raw, fallback) {
+        if (!raw) return fallback;
+        try {
+            const parsed = JSON.parse(raw);
+            return parsed ?? fallback;
+        } catch (e) {
+            return fallback;
+        }
     }
 
     function formatDateToString(dateObj) {
@@ -363,11 +393,13 @@
 
     const currentYear = new Date().getFullYear();
 
-    let globalMembers = JSON.parse(safeStorageGet('todal_members_v26')) || [...DEFAULT_MEMBERS];
-    let globalLogs = normalizeLogsList(JSON.parse(safeStorageGet('todal_logs_v26')) || []);
-    let dateEvents = JSON.parse(safeStorageGet('todal_events_v26')) || {};
-    let saturdayVenues = JSON.parse(safeStorageGet('todal_venues_v26')) || {};
-    let yearStatsVisibility = JSON.parse(safeStorageGet('todal_stats_year_visibility_v26')) || { 2026: true, 2027: true };
+    let globalMembers = safeJsonParse(safeStorageGet('todal_members_v26'), [...DEFAULT_MEMBERS]);
+    let globalLogs = normalizeLogsList(safeJsonParse(safeStorageGet('todal_logs_v26'), []));
+    let dateEvents = safeJsonParse(safeStorageGet('todal_events_v26'), {});
+    let saturdayVenues = safeJsonParse(safeStorageGet('todal_venues_v26'), {});
+    let yearStatsVisibility = safeJsonParse(safeStorageGet('todal_stats_year_visibility_v26'), { 2026: true, 2027: true });
+    let pendingLogMap = safeJsonParse(safeStorageGet('todal_pending_logs_v26'), {});
+    let pendingAdminMap = safeJsonParse(safeStorageGet('todal_pending_admin_v26'), {});
 
     let adminPassword = safeStorageGet('todal_admin_pwd') || "1234";
     let isAdminLoggedIn = sessionStorage.getItem('todal_admin_logged_in') === 'true';
@@ -602,7 +634,7 @@
                 btn.className = `saturday-item-btn ${isSelected ? 'active' : ''}`;
                 btn.innerHTML = `
                     <span class="saturday-date-text">${titleText}</span>
-                    <span class="sunday-stat-badge">총 ${st.total}명 (참석(운동): ${st.workout}, 참석: ${st.attend}, 대회: ${st.comp})</span>
+                    <span class="saturday-stat-badge">총 ${st.total}명 (참석(운동): ${st.workout}, 참석: ${st.attend}, 대회: ${st.comp})</span>
                 `;
                 btn.onclick = () => { selectedDateStr = dStr; safeStorageSet('todal_selected_date', dStr); renderSaturdayVerticalList(); };
             }
@@ -690,17 +722,23 @@
 
     function setScore(name, score) {
         if (!isAdminLoggedIn) return alert("관리자 모드에서만 출석체크가 가능합니다.");
-        const mMatch = selectedDateStr.match(/(\d+)월/);
+        const normalizedDate = normalizeKoreanFullDate(selectedDateStr);
+        const mMatch = normalizedDate.match(/(\d+)월/);
         const month = mMatch ? Number(mMatch[1]) : 0;
 
-        globalLogs = globalLogs.filter(l => !(l.name === name && normalizeKoreanFullDate(l.date) === selectedDateStr));
+        globalLogs = globalLogs.filter(l => !(l.name === name && normalizeKoreanFullDate(l.date) === normalizedDate));
         if ([10, 5, 99].includes(score)) {
-            globalLogs.push({ name, date: selectedDateStr, score, month });
+            globalLogs.push({ name, date: normalizedDate, score, month });
         }
+        pendingLogMap[normalizedDate + "_" + name] = { name, date: normalizedDate, score, month, ts: Date.now() };
+
         safeStorageSet('todal_logs_v26', JSON.stringify(globalLogs));
+        safeStorageSet('todal_pending_logs_v26', JSON.stringify(pendingLogMap));
+        showSaveToast(score === 0 ? `${name} 출석 취소됨` : `${name} 출석 저장됨`);
+
         renderSaturdayVerticalList();
         renderStats();
-        syncLogsToServer(name, selectedDateStr, score, month);
+        syncLogsToServer(name, normalizedDate, score, month);
     }
 
     function renderStats() {
@@ -889,32 +927,64 @@
         });
     })();
 
+    async function syncAdminStateToServer(action, payload = {}, pendingKey = "") {
+        if (!GOOGLE_SCRIPT_URL) return;
+        const ts = Date.now();
+        if (pendingKey) {
+            pendingAdminMap[pendingKey] = ts;
+            safeStorageSet('todal_pending_admin_v26', JSON.stringify(pendingAdminMap));
+        }
+        try {
+            await fetch(GOOGLE_SCRIPT_URL, {
+                method: "POST",
+                mode: "no-cors",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    action,
+                    adminPassword,
+                    ...payload
+                })
+            });
+            if (pendingKey && pendingAdminMap[pendingKey] === ts) {
+                delete pendingAdminMap[pendingKey];
+                safeStorageSet('todal_pending_admin_v26', JSON.stringify(pendingAdminMap));
+            }
+        } catch (e) {
+            showSaveToast("시트 동기화 대기 중");
+        }
+    }
+
     function onVenuePresetChange() {
         const preset = document.getElementById('venue-preset-select').value;
         const customInput = document.getElementById('venue-custom-input');
         customInput.classList.toggle('hidden', preset !== 'custom');
         if (preset !== 'custom') customInput.value = '';
+        updateSwipeWrapperHeight();
     }
 
     function saveSaturdayVenue() {
         if (!isAdminLoggedIn) return alert("관리자 모드에서만 가능합니다.");
-        const dateKey = document.getElementById('venue-date-select').value;
+        const dateKey = normalizeKoreanFullDate(document.getElementById('venue-date-select').value);
         const preset = document.getElementById('venue-preset-select').value;
         const venue = preset === 'custom' ? document.getElementById('venue-custom-input').value.trim() : preset;
         if (!dateKey) return;
         if (!venue) delete saturdayVenues[dateKey];
         else saturdayVenues[dateKey] = venue;
         safeStorageSet('todal_venues_v26', JSON.stringify(saturdayVenues));
+        showSaveToast("장소가 시트에 저장되었습니다.");
         renderAdminVenueList();
         renderSaturdayVerticalList();
+        syncAdminStateToServer("saveVenues", { venues: saturdayVenues }, "venues");
     }
 
     function removeSaturdayVenue(dateKey) {
         if (!isAdminLoggedIn) return;
-        delete saturdayVenues[dateKey];
+        delete saturdayVenues[normalizeKoreanFullDate(dateKey)];
         safeStorageSet('todal_venues_v26', JSON.stringify(saturdayVenues));
+        showSaveToast("장소가 삭제되었습니다.");
         renderAdminVenueList();
         renderSaturdayVerticalList();
+        syncAdminStateToServer("saveVenues", { venues: saturdayVenues }, "venues");
     }
 
     function renderAdminVenueList() {
@@ -961,8 +1031,10 @@
         const mode = document.getElementById('year-visibility-select').value;
         yearStatsVisibility[year] = mode === 'show';
         safeStorageSet('todal_stats_year_visibility_v26', JSON.stringify(yearStatsVisibility));
+        showSaveToast(`${year}년 누적현황 설정 저장됨`);
         applyStatsTabVisibility();
         renderStats();
+        syncAdminStateToServer("saveYearVisibility", { yearStatsVisibility }, "yearStatsVisibility");
     }
 
     function resetEventForm() {
@@ -1016,9 +1088,11 @@
         }
 
         safeStorageSet('todal_events_v26', JSON.stringify(dateEvents));
+        showSaveToast("행사 설정이 시트에 저장되었습니다.");
         resetEventForm();
         renderAdminEventList();
         renderSaturdayVerticalList();
+        syncAdminStateToServer("saveEvents", { events: dateEvents }, "events");
     }
 
     function removeDateEvent(dKey) {
@@ -1027,8 +1101,10 @@
         delete dateEvents[normalizedKey];
         if (editingEventKey === normalizedKey) resetEventForm();
         safeStorageSet('todal_events_v26', JSON.stringify(dateEvents));
+        showSaveToast("행사가 삭제되었습니다.");
         renderAdminEventList();
         renderSaturdayVerticalList();
+        syncAdminStateToServer("saveEvents", { events: dateEvents }, "events");
     }
 
     function renderAdminEventList() {
@@ -1056,10 +1132,13 @@
         if (!isAdminLoggedIn) return alert("관리자 모드에서만 가능합니다.");
         const nextPwd = document.getElementById('new-admin-password').value.trim();
         if (!nextPwd) return alert("새 비밀번호를 입력하세요.");
+        const prevPwd = adminPassword;
         adminPassword = nextPwd;
         safeStorageSet('todal_admin_pwd', nextPwd);
         document.getElementById('new-admin-password').value = '';
+        showSaveToast("비밀번호가 시트에 저장되었습니다.");
         alert("비밀번호가 변경되었습니다.");
+        syncAdminStateToServer("savePassword", { adminPassword: prevPwd, password: nextPwd }, "password");
     }
 
     function addMember() {
@@ -1071,8 +1150,10 @@
         sortMembers();
         safeStorageSet('todal_members_v26', JSON.stringify(globalMembers));
         document.getElementById('new-member-name').value = '';
+        showSaveToast(`${name} 회원 추가됨`);
         renderAdminMemberList();
         renderSaturdayVerticalList();
+        syncAdminStateToServer("saveMembers", { members: globalMembers }, "members");
     }
 
     function removeMember(name) {
@@ -1080,8 +1161,10 @@
         if (!confirm(`${name} 회원을 삭제할까요?`)) return;
         globalMembers = globalMembers.filter(m => m.name !== name);
         safeStorageSet('todal_members_v26', JSON.stringify(globalMembers));
+        showSaveToast(`${name} 회원 삭제됨`);
         renderAdminMemberList();
         renderSaturdayVerticalList();
+        syncAdminStateToServer("saveMembers", { members: globalMembers }, "members");
     }
 
     function renderAdminMemberList() {
@@ -1128,26 +1211,82 @@
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ action: "saveLog", name, date, score, month })
             });
+            const key = normalizeKoreanFullDate(date) + "_" + name;
+            const pending = pendingLogMap[key];
+            if (pending && pending.score === score && pending.month === month) {
+                delete pendingLogMap[key];
+                safeStorageSet('todal_pending_logs_v26', JSON.stringify(pendingLogMap));
+            }
         } catch (e) {}
+    }
+
+    function mergeLogsWithPending(serverLogs) {
+        const merged = new Map();
+        normalizeLogsList(serverLogs).forEach(l => {
+            merged.set(l.date + "_" + l.name, l);
+        });
+        Object.entries(pendingLogMap || {}).forEach(([key, p]) => {
+            if (!p || typeof p !== "object") return;
+            const normalizedDate = normalizeKoreanFullDate(p.date);
+            const name = String(p.name || "").trim();
+            const score = Number(p.score);
+            if (!normalizedDate || !name) return;
+            if ([10, 5, 99].includes(score)) {
+                merged.set(normalizedDate + "_" + name, {
+                    name,
+                    date: normalizedDate,
+                    score,
+                    month: Number(p.month) || 0
+                });
+            } else {
+                merged.delete(normalizedDate + "_" + name);
+            }
+        });
+        return Array.from(merged.values());
     }
 
     async function loadServerData() {
         if (!GOOGLE_SCRIPT_URL) return;
         try {
-            const res = await fetch(GOOGLE_SCRIPT_URL);
+            const res = await fetch(GOOGLE_SCRIPT_URL, { cache: "no-store" });
             const data = await res.json();
+
             if (Array.isArray(data.logs) && data.logs.length > 0) {
-                globalLogs = normalizeLogsList(data.logs);
+                globalLogs = mergeLogsWithPending(data.logs);
                 safeStorageSet('todal_logs_v26', JSON.stringify(globalLogs));
             }
-            if (Array.isArray(data.members) && data.members.length > 0) {
+            if (!pendingAdminMap.members && Array.isArray(data.members) && data.members.length > 0) {
                 globalMembers = data.members.map(m => typeof m === "string" ? { name: m } : m);
                 sortMembers();
                 safeStorageSet('todal_members_v26', JSON.stringify(globalMembers));
             }
+            if (!pendingAdminMap.venues && data.venues && typeof data.venues === "object") {
+                saturdayVenues = data.venues;
+                safeStorageSet('todal_venues_v26', JSON.stringify(saturdayVenues));
+            }
+            if (!pendingAdminMap.events && data.events && typeof data.events === "object") {
+                dateEvents = data.events;
+                safeStorageSet('todal_events_v26', JSON.stringify(dateEvents));
+            }
+            if (!pendingAdminMap.yearStatsVisibility && data.yearStatsVisibility && typeof data.yearStatsVisibility === "object") {
+                yearStatsVisibility = data.yearStatsVisibility;
+                safeStorageSet('todal_stats_year_visibility_v26', JSON.stringify(yearStatsVisibility));
+            }
+            if (!pendingAdminMap.password && typeof data.adminPassword === "string" && data.adminPassword.trim()) {
+                adminPassword = data.adminPassword.trim();
+                safeStorageSet('todal_admin_pwd', adminPassword);
+            }
         } catch (e) {}
+
+        initYearStatsControls();
+        applyStatsTabVisibility();
         renderSaturdayVerticalList();
         renderStats();
+        if (!adminPanelEl.classList.contains('hidden')) {
+            renderAdminVenueList();
+            renderAdminEventList();
+            renderAdminMemberList();
+        }
     }
 
     sortMembers();
