@@ -95,7 +95,7 @@
         .saturday-list-title { font-size: 0.85rem; font-weight: 800; color: var(--primary); margin-bottom: 6px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
         .saturday-vertical-group { display: flex; flex-direction: column; gap: 5px; }
 
-        .saturday-item-btn { padding: 8px 10px; background: #ffffff; border: 1px solid var(--border); border-radius: 7px; cursor: pointer; text-align: left; display: flex; flex-direction: column; gap: 4px; transition: all 0.2s; }
+        .saturday-item-btn { padding: 8px 10px; min-height: 44px; background: #ffffff; border: 1px solid var(--border); border-radius: 7px; cursor: pointer; text-align: left; display: flex; flex-direction: column; justify-content: center; gap: 4px; transition: all 0.2s; box-sizing: border-box; }
         .saturday-item-btn.active { background: #eff6ff; color: var(--accent); border: 2px solid var(--accent); }
         .saturday-item-btn.disabled { background: #f1f5f9; color: #94a3b8; border-color: var(--border); cursor: pointer; opacity: 0.88; }
         .saturday-item-btn.event-locked { background: #fff7ed; border-color: #fdba74; color: #9a3412; }
@@ -747,10 +747,7 @@
 
             if (isNextYearJanScheduled && !isAdminLoggedIn) {
                 btn.className = 'saturday-item-btn disabled';
-                btn.innerHTML = `
-                    <span class="saturday-date-text">🔒 ${titleText} (예정)</span>
-                    <span class="saturday-stat-badge">예정</span>
-                `;
+                btn.innerHTML = `<span class="saturday-date-text">🔒 ${titleText} (예정)</span>`;
                 btn.onclick = () => { selectedDateStr = dStr; safeStorageSet('todal_selected_date', dStr); renderSaturdayVerticalList(); };
             } else if (isFuture && !canPreview) {
                 btn.className = 'saturday-item-btn disabled';
@@ -783,7 +780,6 @@
 
         const eventTitle = getEventForDate(selectedDateStr);
         const isFuture = isFutureDateStr(selectedDateStr);
-        const isNextYearJanScheduled = isScheduledNextYearJan(selectedDateStr);
         const normalizedSelected = normalizeKoreanFullDate(selectedDateStr);
         const dayLogs = globalLogs.filter(l => normalizeKoreanFullDate(l.date) === normalizedSelected);
         const scoreMap = new Map(dayLogs.map(l => [l.name, l.score]));
@@ -816,7 +812,7 @@
         let html = `
             <div class="saturday-list-title" style="margin-bottom:6px;">📍 ${formatSaturdayTitle(selectedDateStr)}</div>
             ${eventTitle ? `<div class="event-banner">📌 ${eventTitle} (공식대회·행사로 출석체크 제한)</div>` : ''}
-            ${isFuture ? `<div class="event-banner">🔒 ${isNextYearJanScheduled ? '예정된 일정입니다. 출석체크는 잠겨 있습니다.' : '예정된 날짜입니다. 장소/행사만 미리 입력 가능하며 출석체크는 잠겨 있습니다.'}</div>` : ''}
+            ${isFuture ? `<div class="event-banner">🔒 예정된 일정입니다. 출석체크는 잠겨 있습니다.</div>` : ''}
             <div class="checkin-triple-container">
                 ${makeColHtml('col-workout', '참석(운동)', `${workoutNames.length}명`, workoutNames)}
                 ${makeColHtml('col-attend', '참석', `${attendNames.length}명`, attendNames)}
