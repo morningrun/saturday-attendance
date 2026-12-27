@@ -69,6 +69,10 @@
         .swipe-pane { width: 50%; flex-shrink: 0; box-sizing: border-box; opacity: 0; transition: opacity 0.2s ease; pointer-events: none; visibility: hidden; padding: 0 2px; }
         .swipe-pane.active-pane { opacity: 1; pointer-events: auto; visibility: visible; height: auto; }
 
+        .year-switch-bar { display: flex; justify-content: center; gap: 6px; margin-bottom: 6px; }
+        .year-btn { padding: 4px 10px; font-size: 0.78rem; border: 1px solid var(--border); border-radius: 999px; background: #ffffff; cursor: pointer; font-weight: 800; color: var(--text-sub); }
+        .year-btn.active { background: var(--primary); color: #ffffff; border-color: var(--primary); }
+
         .month-filter { display: flex; flex-wrap: wrap; gap: 3px; padding-bottom: 2px; margin-bottom: 6px; justify-content: center; }
         .month-btn { padding: 5px 6.5px; font-size: 0.76rem; border: 1px solid var(--border); border-radius: 6px; background: #ffffff; cursor: pointer; font-weight: 700; color: var(--text-sub); }
         .month-btn.active { background: var(--accent); color: white; border-color: var(--accent); box-shadow: 0 2px 6px rgba(37,99,235,0.25); }
@@ -93,7 +97,7 @@
 
         .saturday-item-btn { padding: 8px 10px; background: #ffffff; border: 1px solid var(--border); border-radius: 7px; cursor: pointer; text-align: left; display: flex; flex-direction: column; gap: 4px; transition: all 0.2s; }
         .saturday-item-btn.active { background: #eff6ff; color: var(--accent); border: 2px solid var(--accent); }
-        .saturday-item-btn.disabled { background: #f1f5f9; color: #94a3b8; border-color: var(--border); cursor: not-allowed; opacity: 0.7; }
+        .saturday-item-btn.disabled { background: #f1f5f9; color: #94a3b8; border-color: var(--border); cursor: pointer; opacity: 0.85; }
         .saturday-item-btn.event-locked { background: #fff7ed; border-color: #fdba74; color: #9a3412; }
 
         .saturday-date-text { font-size: 0.85rem; font-weight: 800; color: var(--primary); line-height: 1.3; white-space: pre-wrap; }
@@ -202,6 +206,7 @@
     <div class="swipe-wrapper" id="swipe-wrapper">
         <div id="swipe-container" class="swipe-container">
             <div class="swipe-pane active-pane" id="pane-checkin">
+                <div class="year-switch-bar" id="checkin-year-buttons"></div>
                 <div class="month-filter" id="checkin-month-buttons"></div>
 
                 <div class="saturday-list-box">
@@ -224,7 +229,7 @@
         <h3>🔒 관리자 설정 및 회원 관리</h3>
 
         <details class="admin-section" open>
-            <summary>📍 토요일 운동 장소 지정 (0월 0일  토달 - 장소)</summary>
+            <summary>📍 토요일 운동 장소 지정 (한 달 전·내년 미리 입력 가능)</summary>
             <div class="admin-section-body">
                 <div class="admin-input-group">
                     <select id="venue-date-select"></select>
@@ -238,6 +243,20 @@
                     <button type="button" onclick="saveSaturdayVenue()" style="background:#0284c7;">장소 저장</button>
                 </div>
                 <div id="admin-venue-list" class="admin-scroll-list"></div>
+            </div>
+        </details>
+
+        <details class="admin-section">
+            <summary>🗓️ 연도별 일정(장소·행사) 표시/숨기기</summary>
+            <div class="admin-section-body">
+                <div class="admin-input-group" style="margin-bottom:0;">
+                    <select id="schedule-year-select"></select>
+                    <select id="schedule-visibility-select">
+                        <option value="show">보이기</option>
+                        <option value="hide">숨기기</option>
+                    </select>
+                    <button type="button" onclick="saveScheduleYearVisibility()" style="background:#0284c7;">일정 적용</button>
+                </div>
             </div>
         </details>
 
@@ -354,6 +373,14 @@
         return `${y}년 ${m}월 ${d}일 ${weekDays[dateObj.getDay()]}`;
     }
 
+    function parseDateFromKoreanFull(dStr) {
+        const m = String(dStr || "").match(/(\d{4})\s*년\s*(\d{1,2})\s*월\s*(\d{1,2})\s*일/);
+        if (!m) return null;
+        const dt = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+        dt.setHours(0, 0, 0, 0);
+        return isNaN(dt.getTime()) ? null : dt;
+    }
+
     function normalizeKoreanFullDate(val) {
         const s = String(val || "").trim();
         if (!s) return "";
@@ -402,12 +429,14 @@
     }
 
     const currentYear = new Date().getFullYear();
+    const nextYear = currentYear + 1;
 
     let globalMembers = safeJsonParse(safeStorageGet('todal_members_v26'), [...DEFAULT_MEMBERS]);
     let globalLogs = normalizeLogsList(safeJsonParse(safeStorageGet('todal_logs_v26'), []));
     let dateEvents = safeJsonParse(safeStorageGet('todal_events_v26'), {});
     let saturdayVenues = safeJsonParse(safeStorageGet('todal_venues_v26'), {});
     let yearStatsVisibility = safeJsonParse(safeStorageGet('todal_stats_year_visibility_v26'), { 2026: true, 2027: true });
+    let scheduleYearVisibility = safeJsonParse(safeStorageGet('todal_schedule_year_visibility_v26'), { [currentYear]: true, [nextYear]: true });
     let pendingLogMap = safeJsonParse(safeStorageGet('todal_pending_logs_v26'), {});
     let pendingAdminMap = safeJsonParse(safeStorageGet('todal_pending_admin_v26'), {});
 
@@ -418,6 +447,7 @@
     let isSavingPendingLogs = false;
 
     let selectedDateStr = normalizeKoreanFullDate(safeStorageGet('todal_selected_date')) || "";
+    let scheduleViewYear = Number(safeStorageGet('todal_schedule_year')) || currentYear;
     let checkinSelectedMonth = safeStorageGet('todal_selected_month') || (String(new Date().getMonth() + 1) + "월");
     let statsSelectedMonth = "전체";
     let selectedStatsYear = currentYear;
@@ -434,18 +464,42 @@
         globalMembers.sort((a, b) => String(a.name).localeCompare(String(b.name), 'ko'));
     }
 
-    function getAllSaturdaysOfCurrentYear() {
+    function getSaturdaysOfYears(years) {
         const saturdays = [];
-        let d = new Date(currentYear, 0, 1);
-        while (d.getDay() !== 6) d.setDate(d.getDate() + 1);
-        while (d.getFullYear() === currentYear) {
-            saturdays.push(formatDateToString(new Date(d)));
-            d.setDate(d.getDate() + 7);
-        }
+        years.forEach(yr => {
+            let d = new Date(yr, 0, 1);
+            while (d.getDay() !== 6) d.setDate(d.getDate() + 1);
+            while (d.getFullYear() === yr) {
+                saturdays.push(formatDateToString(new Date(d)));
+                d.setDate(d.getDate() + 7);
+            }
+        });
         return saturdays;
     }
 
-    const allSaturdays = getAllSaturdaysOfCurrentYear();
+    const allSaturdays = getSaturdaysOfYears([currentYear, nextYear]);
+
+    function isFutureDateStr(dStr) {
+        const dt = parseDateFromKoreanFull(dStr);
+        if (!dt) return false;
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        return dt > today;
+    }
+
+    function isWithinOneMonthAhead(dStr) {
+        const dt = parseDateFromKoreanFull(dStr);
+        if (!dt) return false;
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        const limit = new Date(today);
+        limit.setDate(limit.getDate() + 31);
+        return dt <= limit;
+    }
+
+    function isScheduleYearVisible(year) {
+        return scheduleYearVisibility[year] !== false;
+    }
 
     function getEventForDate(dStr) {
         const targetKey = normalizeKoreanFullDate(dStr);
@@ -514,6 +568,12 @@
             adminBtn.textContent = "⚙️ 관리자";
             panel.classList.add('hidden');
         }
+        if (!isAdminLoggedIn && !isScheduleYearVisible(scheduleViewYear)) {
+            scheduleViewYear = currentYear;
+            safeStorageSet('todal_schedule_year', String(scheduleViewYear));
+        }
+        initScheduleYearButtons();
+        initCheckinMonthButtons();
         applyStatsTabVisibility();
         renderSaturdayVerticalList();
         renderStats();
@@ -531,22 +591,53 @@
         updateSwipeWrapperHeight();
     }
 
+    function initScheduleYearButtons() {
+        const wrap = document.getElementById('checkin-year-buttons');
+        if (!wrap) return;
+        wrap.innerHTML = '';
+        [currentYear, nextYear].forEach(yr => {
+            const visible = isScheduleYearVisible(yr);
+            if (!visible && !isAdminLoggedIn) return;
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = `year-btn ${yr === scheduleViewYear ? 'active' : ''}`;
+            btn.textContent = `${yr}년${!visible ? ' (숨김)' : ''}`;
+            btn.onclick = () => {
+                scheduleViewYear = yr;
+                safeStorageSet('todal_schedule_year', String(yr));
+                if (yr === nextYear && new Date().getMonth() === 11) {
+                    checkinSelectedMonth = "1월";
+                    safeStorageSet('todal_selected_month', checkinSelectedMonth);
+                }
+                initScheduleYearButtons();
+                initCheckinMonthButtons();
+                renderSaturdayVerticalList();
+            };
+            wrap.appendChild(btn);
+        });
+    }
+
     function initCheckinMonthButtons() {
         const wrapper = document.getElementById('checkin-month-buttons');
         wrapper.innerHTML = '';
-        const currentMonthNum = new Date().getMonth() + 1;
+        const now = new Date();
+        const currentMonthNum = now.getMonth() + 1;
+        const allowNextMonthPreview = scheduleViewYear === currentYear || (scheduleViewYear === nextYear && currentMonthNum === 12);
 
         ["1월","2월","3월","4월","5월","6월","7월","8월","9월","10월","11월","12월"].forEach(m => {
             const mNum = parseInt(m.replace("월", ""), 10);
             const btn = document.createElement('button');
+            const isLockedMonth =
+                (scheduleViewYear === currentYear && mNum > currentMonthNum + 1) ||
+                (scheduleViewYear === nextYear && !(currentMonthNum === 12 && mNum === 1) && !isAdminLoggedIn);
 
-            if (mNum > currentMonthNum) {
+            if (isLockedMonth && !allowNextMonthPreview) {
                 btn.className = 'month-btn disabled';
                 btn.style.background = '#f1f5f9';
                 btn.style.color = '#94a3b8';
                 btn.style.cursor = 'not-allowed';
                 btn.innerText = m + " 🔒";
-                btn.onclick = () => alert("아직 다가오지 않은 미래 월은 조회 및 체크할 수 없습니다.");
+                btn.onclick = () => alert("아직 다가오지 않은 미래 월입니다.");
             } else {
                 btn.className = `month-btn ${m === checkinSelectedMonth ? 'active' : ''}`;
                 btn.innerText = m;
@@ -556,14 +647,13 @@
                     checkinSelectedMonth = m;
                     safeStorageSet('todal_selected_month', m);
 
-                    const filtered = allSaturdays.filter(dStr => dStr.includes(m + " "));
+                    const filtered = allSaturdays.filter(dStr => dStr.startsWith(scheduleViewYear + "년 ") && dStr.includes(m + " "));
                     if (filtered.length > 0) {
                         const today = new Date();
                         today.setHours(0, 0, 0, 0);
                         const valid = filtered.filter(dStr => {
-                            const dt = new Date(dStr.replace(/년|월/g, '-').replace(/일.*/, '').trim());
-                            dt.setHours(0, 0, 0, 0);
-                            return dt <= today;
+                            const dt = parseDateFromKoreanFull(dStr);
+                            return dt && dt <= today;
                         });
                         selectedDateStr = valid.length > 0 ? valid[valid.length - 1] : filtered[0];
                         safeStorageSet('todal_selected_date', selectedDateStr);
@@ -597,16 +687,21 @@
         const header = document.getElementById('saturday-list-header');
         if (!wrapper) return;
         wrapper.innerHTML = '';
-        if (header) header.innerText = `📅 ${currentYear}년 ${checkinSelectedMonth} 토달 출석현황`;
+        if (header) header.innerText = `📅 ${scheduleViewYear}년 ${checkinSelectedMonth} 토달 출석현황`;
 
-        const filteredSaturdays = allSaturdays.filter(dStr => dStr.includes(checkinSelectedMonth + " "));
+        if (!isScheduleYearVisible(scheduleViewYear) && !isAdminLoggedIn) {
+            wrapper.innerHTML = `<div class="loading">${scheduleViewYear}년 일정은 숨김 처리되었습니다.</div>`;
+            renderCheckinList();
+            return;
+        }
+
+        const filteredSaturdays = allSaturdays.filter(dStr => dStr.startsWith(scheduleViewYear + "년 ") && dStr.includes(checkinSelectedMonth + " "));
         const today = new Date();
         today.setHours(0, 0, 0, 0);
 
         const validSaturdays = filteredSaturdays.filter(dStr => {
-            const dt = new Date(dStr.replace(/년|월/g, '-').replace(/일.*/, '').trim());
-            dt.setHours(0, 0, 0, 0);
-            return dt <= today;
+            const dt = parseDateFromKoreanFull(dStr);
+            return dt && dt <= today;
         });
 
         if (!selectedDateStr || !filteredSaturdays.includes(selectedDateStr)) {
@@ -628,19 +723,17 @@
 
         filteredSaturdays.forEach(dStr => {
             const btn = document.createElement('button');
-            const dt = new Date(dStr.replace(/년|월/g, '-').replace(/일.*/, '').trim());
-            dt.setHours(0, 0, 0, 0);
-
-            const isFuture = dt > today;
+            const isFuture = isFutureDateStr(dStr);
+            const canPreview = isWithinOneMonthAhead(dStr) || isAdminLoggedIn;
             const isSelected = dStr === selectedDateStr;
             const eventTitle = getEventForDate(dStr);
             const st = dateStatsMap[dStr] || { workout: 0, attend: 0, comp: 0, total: 0 };
             const titleText = formatSaturdayTitle(dStr);
 
-            if (isFuture) {
+            if (isFuture && !canPreview) {
                 btn.className = 'saturday-item-btn disabled';
                 btn.innerHTML = `<span class="saturday-date-text">🔒 ${titleText} (예정)</span>`;
-                btn.onclick = () => alert("아직 다가오지 않은 미래 날짜는 체크할 수 없습니다.");
+                btn.onclick = () => alert("아직 다가오지 않은 미래 날짜입니다.");
             } else if (eventTitle) {
                 btn.className = `saturday-item-btn event-locked ${isSelected ? 'active' : ''}`;
                 btn.innerHTML = `<span class="saturday-date-text">🔒 ${titleText}</span><span class="saturday-event-note">${eventTitle}</span>`;
@@ -648,8 +741,8 @@
             } else {
                 btn.className = `saturday-item-btn ${isSelected ? 'active' : ''}`;
                 btn.innerHTML = `
-                    <span class="saturday-date-text">${titleText}</span>
-                    <span class="saturday-stat-badge">총 ${st.total}명 (참석(운동): ${st.workout}, 참석: ${st.attend}, 대회: ${st.comp})</span>
+                    <span class="saturday-date-text">${isFuture ? '🔒 ' : ''}${titleText}</span>
+                    <span class="saturday-stat-badge">${isFuture ? '예정 (출석체크 잠금)' : `총 ${st.total}명 (참석(운동): ${st.workout}, 참석: ${st.attend}, 대회: ${st.comp})`}</span>
                 `;
                 btn.onclick = () => { selectedDateStr = dStr; safeStorageSet('todal_selected_date', dStr); renderSaturdayVerticalList(); };
             }
@@ -667,6 +760,7 @@
         }
 
         const eventTitle = getEventForDate(selectedDateStr);
+        const isFuture = isFutureDateStr(selectedDateStr);
         const normalizedSelected = normalizeKoreanFullDate(selectedDateStr);
         const dayLogs = globalLogs.filter(l => normalizeKoreanFullDate(l.date) === normalizedSelected);
         const scoreMap = new Map(dayLogs.map(l => [l.name, l.score]));
@@ -688,7 +782,7 @@
                 <div class="checkin-column-title">${title}<span class="checkin-column-sub">${sub}</span></div>
                 <div class="checkin-column-names">
                     ${names.length ? names.map((n, i) => `
-                        <div class="checkin-name-item ${isAdminLoggedIn ? 'admin-clickable' : ''}" ${isAdminLoggedIn ? `onclick="setScore('${n}', 0)"` : ''}>
+                        <div class="checkin-name-item ${isAdminLoggedIn && !isFuture ? 'admin-clickable' : ''}" ${isAdminLoggedIn && !isFuture ? `onclick="setScore('${n}', 0)"` : ''}>
                             <span class="checkin-item-num">${i + 1}.</span><span>${n}</span>
                         </div>
                     `).join('') : `<div style="color:#94a3b8; text-align:center; padding:6px 0;">없음</div>`}
@@ -699,6 +793,7 @@
         let html = `
             <div class="saturday-list-title" style="margin-bottom:6px;">📍 ${formatSaturdayTitle(selectedDateStr)}</div>
             ${eventTitle ? `<div class="event-banner">📌 ${eventTitle} (공식대회·행사로 출석체크 제한)</div>` : ''}
+            ${isFuture ? `<div class="event-banner">🔒 예정된 날짜입니다. 장소/행사만 미리 입력 가능하며 출석체크는 잠겨 있습니다.</div>` : ''}
             <div class="checkin-triple-container">
                 ${makeColHtml('col-workout', '참석(운동)', `${workoutNames.length}명`, workoutNames)}
                 ${makeColHtml('col-attend', '참석', `${attendNames.length}명`, attendNames)}
@@ -706,7 +801,7 @@
             </div>
         `;
 
-        if (isAdminLoggedIn && !eventTitle) {
+        if (isAdminLoggedIn && !eventTitle && !isFuture) {
             const pendingCount = getPendingLogCount();
             const statusClass = pendingCount > 0 ? 'dirty' : '';
             const statusLabel = isSavingPendingLogs
@@ -760,6 +855,7 @@
 
     function setScore(name, score) {
         if (!isAdminLoggedIn) return alert("관리자 모드에서만 출석체크가 가능합니다.");
+        if (isFutureDateStr(selectedDateStr)) return alert("미래 날짜는 출석체크할 수 없습니다.");
         const normalizedDate = normalizeKoreanFullDate(selectedDateStr);
         const mMatch = normalizedDate.match(/(\d+)월/);
         const month = mMatch ? Number(mMatch[1]) : 0;
@@ -1081,24 +1177,48 @@
     function renderAdminVenueList() {
         const sel = document.getElementById('venue-date-select');
         const list = document.getElementById('admin-venue-list');
-        sel.innerHTML = allSaturdays.map(d => `<option value="${d}">${d.replace(/^\d{4}년\s*/, '')}</option>`).join('');
+        sel.innerHTML = allSaturdays.map(d => `<option value="${d}">${d.replace(/요일$/, '')}</option>`).join('');
         if (selectedDateStr && allSaturdays.includes(selectedDateStr)) sel.value = selectedDateStr;
 
         const entries = Object.entries(saturdayVenues);
         list.innerHTML = entries.length
             ? entries.map(([d, v]) => `
                 <div class="admin-member-row">
-                    <span>${d.replace(/^\d{4}년\s*/, '')} → <b class="saturday-venue-text">${v}</b></span>
+                    <span>${d.replace(/요일$/, '')} → <b class="saturday-venue-text">${v}</b></span>
                     <button type="button" onclick="removeSaturdayVenue('${d}')">삭제</button>
                 </div>
             `).join('')
             : `<div style="font-size:0.78rem; color:#94a3b8;">등록된 장소가 없습니다.</div>`;
     }
 
+    function initScheduleYearControls() {
+        const sel = document.getElementById('schedule-year-select');
+        const vis = document.getElementById('schedule-visibility-select');
+        if (!sel || !vis) return;
+        sel.innerHTML = [currentYear, nextYear].map(y => `<option value="${y}">${y}년 일정</option>`).join('');
+        sel.value = String(scheduleViewYear);
+        vis.value = isScheduleYearVisible(Number(sel.value)) ? 'show' : 'hide';
+        sel.onchange = () => {
+            vis.value = isScheduleYearVisible(Number(sel.value)) ? 'show' : 'hide';
+        };
+    }
+
+    function saveScheduleYearVisibility() {
+        if (!isAdminLoggedIn) return alert("관리자 모드에서만 가능합니다.");
+        const year = Number(document.getElementById('schedule-year-select').value);
+        const mode = document.getElementById('schedule-visibility-select').value;
+        scheduleYearVisibility[year] = mode === 'show';
+        safeStorageSet('todal_schedule_year_visibility_v26', JSON.stringify(scheduleYearVisibility));
+        showSaveToast(`${year}년 일정 설정 저장 요청됨`);
+        initScheduleYearButtons();
+        renderSaturdayVerticalList();
+        syncAdminStateToServer("saveScheduleYearVisibility", { scheduleYearVisibility }, "scheduleYearVisibility");
+    }
+
     function initYearStatsControls() {
         const yearSel = document.getElementById('stats-year-select');
         const visSel = document.getElementById('year-visibility-select');
-        const years = new Set([currentYear, 2026, 2027]);
+        const years = new Set([currentYear, nextYear, 2026, 2027]);
         globalLogs.forEach(l => {
             const m = String(l.date || "").match(/(\d{4})년/);
             if (m) years.add(Number(m[1]));
@@ -1202,14 +1322,14 @@
         const sel = document.getElementById('event-date-select');
         const list = document.getElementById('admin-event-list');
         const prevVal = sel.value;
-        sel.innerHTML = allSaturdays.map(d => `<option value="${d}">${d.replace(/^\d{4}년\s*/, '')}</option>`).join('');
+        sel.innerHTML = allSaturdays.map(d => `<option value="${d}">${d.replace(/요일$/, '')}</option>`).join('');
         if (prevVal && allSaturdays.includes(prevVal)) sel.value = prevVal;
 
         const entries = Object.entries(dateEvents);
         list.innerHTML = entries.length
             ? entries.map(([d, t]) => `
                 <div class="admin-member-row">
-                    <span>${d.replace(/^\d{4}년\s*/, '')} → <b>${t}</b></span>
+                    <span>${d.replace(/요일$/, '')} → <b>${t}</b></span>
                     <div class="admin-row-actions">
                         <button type="button" class="admin-edit-btn" onclick="editDateEvent('${d}')">수정</button>
                         <button type="button" onclick="removeDateEvent('${d}')">삭제</button>
@@ -1286,6 +1406,7 @@
         }
         if (!adminPanelEl.classList.contains('hidden')) {
             renderAdminVenueList();
+            initScheduleYearControls();
             initYearStatsControls();
             renderAdminEventList();
             renderAdminMemberList();
@@ -1341,6 +1462,10 @@
                 dateEvents = data.events;
                 safeStorageSet('todal_events_v26', JSON.stringify(dateEvents));
             }
+            if (!pendingAdminMap.scheduleYearVisibility && data.scheduleYearVisibility && typeof data.scheduleYearVisibility === "object") {
+                scheduleYearVisibility = data.scheduleYearVisibility;
+                safeStorageSet('todal_schedule_year_visibility_v26', JSON.stringify(scheduleYearVisibility));
+            }
             if (!pendingAdminMap.yearStatsVisibility && data.yearStatsVisibility && typeof data.yearStatsVisibility === "object") {
                 yearStatsVisibility = data.yearStatsVisibility;
                 safeStorageSet('todal_stats_year_visibility_v26', JSON.stringify(yearStatsVisibility));
@@ -1353,6 +1478,9 @@
             console.warn("서버 데이터 로드 실패:", e);
         }
 
+        initScheduleYearButtons();
+        initCheckinMonthButtons();
+        initScheduleYearControls();
         initYearStatsControls();
         applyStatsTabVisibility();
         renderSaturdayVerticalList();
@@ -1372,6 +1500,7 @@
     });
 
     sortMembers();
+    initScheduleYearButtons();
     initCheckinMonthButtons();
     initStatsMonthButtons();
     syncAdminUIState();
