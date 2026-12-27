@@ -84,6 +84,10 @@
         .event-banner { background: #fff7ed; border: 1.5px solid #fdba74; color: #9a3412; border-radius: 8px; padding: 10px; margin-bottom: 10px; font-size: 0.85rem; font-weight: 800; text-align: center; line-height: 1.4; }
 
         .stats-current-date-box { text-align: center; font-size: 0.9rem; font-weight: 800; color: var(--accent); margin-top: 6px; margin-bottom: 6px; letter-spacing: -0.3px; }
+        .stats-section-title { font-size: 0.84rem; font-weight: 800; color: var(--primary); margin: 12px 0 6px; display: flex; justify-content: space-between; align-items: center; }
+        .stats-mode-toggle { display: inline-flex; gap: 4px; background: #e2e8f0; padding: 2px; border-radius: 6px; }
+        .stats-mode-btn { border: none; background: transparent; padding: 3px 8px; font-size: 0.72rem; font-weight: 800; border-radius: 5px; cursor: pointer; color: var(--text-sub); }
+        .stats-mode-btn.active { background: #ffffff; color: var(--accent); }
 
         .score-rule-box { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; font-size: 0.74rem; font-weight: 800; }
         .score-rule-badge { padding: 3px 8px; border-radius: 999px; border: 1px solid var(--border); background: #f8fafc; }
@@ -148,6 +152,13 @@
         .stats-excel-table tbody td { padding: 6px 3px; border: 1px solid #cbd5e1; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 700; }
         .stats-excel-table tbody tr:nth-child(even) { background: #f8fafc; }
         .stats-excel-table tbody tr.top-1 { background: #fef9c3; }
+
+        .monthly-matrix-table { width: max-content; min-width: 100%; border-collapse: collapse; font-size: 0.73rem; color: var(--text-main); }
+        .monthly-matrix-table thead th { background: #0f172a; color: #ffffff; font-weight: 800; padding: 6px 5px; border: 1px solid #334155; text-align: center; white-space: nowrap; position: sticky; top: 0; }
+        .monthly-matrix-table thead th.sticky-col, .monthly-matrix-table tbody td.sticky-col { position: sticky; left: 0; z-index: 2; background: #f8fafc; }
+        .monthly-matrix-table thead th.sticky-col { z-index: 3; background: #0f172a; }
+        .monthly-matrix-table tbody td { padding: 5px 5px; border: 1px solid #cbd5e1; text-align: center; white-space: nowrap; font-weight: 700; }
+        .monthly-matrix-table tbody td.total-col { background: #eff6ff; color: #1d4ed8; font-weight: 900; }
 
         .col-rank { width: 15%; color: var(--accent); font-weight: 800; }
         .col-name { width: 19%; color: var(--primary); font-weight: 800; }
@@ -218,6 +229,7 @@
             </div>
 
             <div class="swipe-pane" id="pane-stats">
+                <div class="year-switch-bar" id="stats-year-buttons"></div>
                 <div class="month-filter" id="stats-month-buttons"></div>
                 <div class="stats-current-date-box" id="stats-current-date-text">[ 2026년 누적현황 ]</div>
                 <div id="stats-list" class="loading">누적 데이터 계산 중...</div>
@@ -458,6 +470,7 @@
     let checkinSelectedMonth = safeStorageGet('todal_selected_month') || (String(new Date().getMonth() + 1) + "월");
     let statsSelectedMonth = "전체";
     let selectedStatsYear = currentYear;
+    let monthlyMatrixMode = "pts"; // "pts" | "cnt"
     let activePaneIndex = 0;
 
     document.getElementById('current-year-text').innerText = selectedStatsYear;
@@ -587,6 +600,7 @@
             safeStorageSet('todal_schedule_year', String(scheduleViewYear));
         }
         initScheduleYearButtons();
+        initStatsYearButtons();
         initCheckinMonthButtons();
         applyStatsTabVisibility();
         renderSaturdayVerticalList();
@@ -626,6 +640,27 @@
                 initScheduleYearButtons();
                 initCheckinMonthButtons();
                 renderSaturdayVerticalList();
+            };
+            wrap.appendChild(btn);
+        });
+    }
+
+    function initStatsYearButtons() {
+        const wrap = document.getElementById('stats-year-buttons');
+        if (!wrap) return;
+        wrap.innerHTML = '';
+        [currentYear, nextYear].forEach(yr => {
+            const visible = yearStatsVisibility[yr] !== false;
+            if (!visible && !isAdminLoggedIn) return;
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = `year-btn ${yr === selectedStatsYear ? 'active' : ''}`;
+            btn.textContent = `${yr}년${!visible ? ' (숨김)' : ''}`;
+            btn.onclick = () => {
+                selectedStatsYear = yr;
+                document.getElementById('current-year-text').innerText = selectedStatsYear;
+                initStatsYearButtons();
+                renderStats();
             };
             wrap.appendChild(btn);
         });
@@ -942,6 +977,11 @@
         renderStats();
     }
 
+    function setMonthlyMatrixMode(mode) {
+        monthlyMatrixMode = mode;
+        renderStats();
+    }
+
     function renderStats() {
         const listEl = document.getElementById('stats-list');
         const dateBox = document.getElementById('stats-current-date-text');
@@ -964,11 +1004,29 @@
             </div>
         `;
 
+        const yearLogs = globalLogs.filter(l => String(l.date || "").startsWith(selectedStatsYear + "년"));
         const statMap = new Map();
-        globalMembers.forEach(m => statMap.set(m.name, { name: m.name, w: 0, a: 0, c: 0, pts: 0 }));
+        const monthlyMap = new Map();
 
-        globalLogs.forEach(l => {
-            if (!String(l.date || "").startsWith(selectedStatsYear + "년")) return;
+        globalMembers.forEach(m => {
+            statMap.set(m.name, { name: m.name, w: 0, a: 0, c: 0, pts: 0 });
+            monthlyMap.set(m.name, { pts: Array(12).fill(0), cnt: Array(12).fill(0), totalPts: 0, totalCnt: 0 });
+        });
+
+        yearLogs.forEach(l => {
+            const mIdx = (Number(l.month) || 0) - 1;
+            if (!monthlyMap.has(l.name)) {
+                monthlyMap.set(l.name, { pts: Array(12).fill(0), cnt: Array(12).fill(0), totalPts: 0, totalCnt: 0 });
+            }
+            const mm = monthlyMap.get(l.name);
+            const addPts = l.score === 10 ? 10 : (l.score === 5 ? 5 : (l.score === 99 ? 10 : 0));
+            if (mIdx >= 0 && mIdx < 12 && addPts > 0) {
+                mm.pts[mIdx] += addPts;
+                mm.cnt[mIdx] += 1;
+                mm.totalPts += addPts;
+                mm.totalCnt += 1;
+            }
+
             if (statsSelectedMonth !== "전체" && (l.month + "월") !== statsSelectedMonth) return;
             if (!statMap.has(l.name)) statMap.set(l.name, { name: l.name, w: 0, a: 0, c: 0, pts: 0 });
             const st = statMap.get(l.name);
@@ -981,50 +1039,94 @@
             .filter(r => r.w + r.a + r.c > 0)
             .sort((a, b) => b.pts - a.pts || b.w - a.w || a.name.localeCompare(b.name, 'ko'));
 
+        let tableHtml = '';
         if (rows.length === 0) {
-            listEl.innerHTML = ruleHtml + `<div class="loading">${selectedStatsYear}년 ${statsSelectedMonth} 집계 기록이 없습니다.</div>`;
-            updateSwipeWrapperHeight();
-            return;
+            tableHtml = `<div class="loading">${selectedStatsYear}년 ${statsSelectedMonth} 집계 기록이 없습니다.</div>`;
+        } else {
+            let prevPts = null;
+            let currentRank = 0;
+            const rankedRows = rows.map((r, i) => {
+                if (prevPts === null || r.pts < prevPts) {
+                    currentRank = i + 1;
+                    prevPts = r.pts;
+                }
+                return { ...r, rank: currentRank };
+            });
+
+            tableHtml = `
+                <div class="excel-sheet-wrap">
+                    <table class="stats-excel-table">
+                        <thead>
+                            <tr>
+                                <th class="col-rank">순위</th>
+                                <th class="col-name">이름</th>
+                                <th class="col-w">운동</th>
+                                <th class="col-a">참석</th>
+                                <th class="col-c">대회</th>
+                                <th class="col-pts">점수</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${rankedRows.map(r => `
+                                <tr class="${r.rank === 1 ? 'top-1' : ''}">
+                                    <td class="col-rank">${r.rank}</td>
+                                    <td class="col-name">${r.name}</td>
+                                    <td class="col-w">${r.w}</td>
+                                    <td class="col-a">${r.a}</td>
+                                    <td class="col-c">${r.c}</td>
+                                    <td class="col-pts">${r.pts}</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            `;
         }
 
-        let prevPts = null;
-        let currentRank = 0;
-        const rankedRows = rows.map((r, i) => {
-            if (prevPts === null || r.pts < prevPts) {
-                currentRank = i + 1;
-                prevPts = r.pts;
-            }
-            return { ...r, rank: currentRank };
-        });
+        let monthlyMatrixHtml = '';
+        if (statsSelectedMonth === "전체") {
+            const matrixRows = Array.from(monthlyMap.entries())
+                .map(([name, mData]) => ({ name, ...mData }))
+                .filter(r => r.totalCnt > 0)
+                .sort((a, b) => b.totalPts - a.totalPts || b.totalCnt - a.totalCnt || a.name.localeCompare(b.name, 'ko'));
 
-        listEl.innerHTML = ruleHtml + `
-            <div class="excel-sheet-wrap">
-                <table class="stats-excel-table">
-                    <thead>
-                        <tr>
-                            <th class="col-rank">순위</th>
-                            <th class="col-name">이름</th>
-                            <th class="col-w">운동</th>
-                            <th class="col-a">참석</th>
-                            <th class="col-c">대회</th>
-                            <th class="col-pts">점수</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        ${rankedRows.map(r => `
-                            <tr class="${r.rank === 1 ? 'top-1' : ''}">
-                                <td class="col-rank">${r.rank}</td>
-                                <td class="col-name">${r.name}</td>
-                                <td class="col-w">${r.w}</td>
-                                <td class="col-a">${r.a}</td>
-                                <td class="col-c">${r.c}</td>
-                                <td class="col-pts">${r.pts}</td>
+            monthlyMatrixHtml = `
+                <div class="stats-section-title">
+                    <span>🗓️ ${selectedStatsYear}년 월별 현황</span>
+                    <div class="stats-mode-toggle">
+                        <button type="button" class="stats-mode-btn ${monthlyMatrixMode === 'pts' ? 'active' : ''}" onclick="setMonthlyMatrixMode('pts')">점수</button>
+                        <button type="button" class="stats-mode-btn ${monthlyMatrixMode === 'cnt' ? 'active' : ''}" onclick="setMonthlyMatrixMode('cnt')">횟수</button>
+                    </div>
+                </div>
+                <div class="excel-sheet-wrap">
+                    <table class="monthly-matrix-table">
+                        <thead>
+                            <tr>
+                                <th class="sticky-col">이름</th>
+                                <th>1월</th><th>2월</th><th>3월</th><th>4월</th><th>5월</th><th>6월</th>
+                                <th>7월</th><th>8월</th><th>9월</th><th>10월</th><th>11월</th><th>12월</th>
+                                <th>합계</th>
                             </tr>
-                        `).join('')}
-                    </tbody>
-                </table>
-            </div>
-        `;
+                        </thead>
+                        <tbody>
+                            ${matrixRows.length ? matrixRows.map(r => {
+                                const vals = monthlyMatrixMode === 'pts' ? r.pts : r.cnt;
+                                const totalVal = monthlyMatrixMode === 'pts' ? r.totalPts : r.totalCnt;
+                                return `
+                                    <tr>
+                                        <td class="sticky-col">${r.name}</td>
+                                        ${vals.map(v => `<td>${v || '-'}</td>`).join('')}
+                                        <td class="total-col">${totalVal}</td>
+                                    </tr>
+                                `;
+                            }).join('') : `<tr><td colspan="14" style="padding:14px; color:#64748b;">${selectedStatsYear}년 월별 기록이 없습니다.</td></tr>`}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+        }
+
+        listEl.innerHTML = ruleHtml + tableHtml + monthlyMatrixHtml;
         updateSwipeWrapperHeight();
     }
 
@@ -1045,7 +1147,10 @@
         container.style.transform = index === 0 ? 'translateX(0%)' : 'translateX(-50%)';
 
         if (index === 0) renderSaturdayVerticalList();
-        else renderStats();
+        else {
+            initStatsYearButtons();
+            renderStats();
+        }
         updateSwipeWrapperHeight();
     }
 
@@ -1251,6 +1356,7 @@
     function onStatsYearChange() {
         selectedStatsYear = Number(document.getElementById('stats-year-select').value);
         document.getElementById('year-visibility-select').value = yearStatsVisibility[selectedStatsYear] === false ? 'hide' : 'show';
+        initStatsYearButtons();
         applyStatsTabVisibility();
         renderStats();
     }
@@ -1262,6 +1368,7 @@
         yearStatsVisibility[year] = mode === 'show';
         safeStorageSet('todal_stats_year_visibility_v26', JSON.stringify(yearStatsVisibility));
         showSaveToast(`${year}년 누적현황 설정 저장 요청됨`);
+        initStatsYearButtons();
         applyStatsTabVisibility();
         renderStats();
         syncAdminStateToServer("saveYearVisibility", { yearStatsVisibility }, "yearStatsVisibility");
@@ -1498,6 +1605,7 @@
         }
 
         initScheduleYearButtons();
+        initStatsYearButtons();
         initCheckinMonthButtons();
         initScheduleYearControls();
         initYearStatsControls();
@@ -1520,6 +1628,7 @@
 
     sortMembers();
     initScheduleYearButtons();
+    initStatsYearButtons();
     initCheckinMonthButtons();
     initStatsMonthButtons();
     syncAdminUIState();
