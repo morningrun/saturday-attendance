@@ -41,7 +41,7 @@
 
         .container { max-width: 600px; width: 100%; box-sizing: border-box; margin: 0 auto; background: var(--card-bg); padding: 10px; border-radius: 12px; box-shadow: 0 4px 20px rgba(15, 23, 42, 0.08); }
 
-        .main-title-box { text-align: center; margin: 4px 0 8px 0; }
+        .main-title-box { text-align: center; margin: 6px 0 10px 0; display: flex; flex-direction: column; align-items: center; gap: 6px; }
         .main-title { font-size: 1.45rem; font-weight: 800; color: var(--primary); letter-spacing: -0.5px; }
 
         .admin-status-bar { display: flex; justify-content: space-between; align-items: center; background: #eff6ff; border: 1.5px solid #93c5fd; color: #1e40af; padding: 6px 10px; border-radius: 8px; margin-bottom: 8px; font-size: 0.78rem; font-weight: 800; gap: 8px; }
@@ -200,6 +200,14 @@
 <body>
 
 <div class="container">
+    <div style="text-align:center;margin-bottom:8px;">
+        <a href="https://morningrun.github.io/" aria-label="홈으로 이동" style="display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:999px;background:#ffffff;color:#0f172a;border:1px solid #cbd5e1;text-decoration:none;">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 10.5L12 3l9 7.5"></path>
+                <path d="M5 9.5V20h14V9.5"></path>
+            </svg>
+        </a>
+    </div>
     <div class="main-title-box">
         <div class="main-title">🏃‍♂️ 토달 출석부</div>
     </div>
@@ -355,36 +363,21 @@
         toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
     }
 
-    function safeStorageGet(key) {
-        try { return window.localStorage.getItem(key); } catch (e) { return null; }
-    }
+    function safeStorageGet(key) { try { return window.localStorage.getItem(key); } catch (e) { return null; } }
     function safeStorageSet(key, val) {
-        try {
-            window.localStorage.setItem(key, val);
-            return true;
-        } catch (e) {
-            showSaveToast("저장소 접근 실패(시크릿/용량 확인)");
-            return false;
-        }
+        try { window.localStorage.setItem(key, val); return true; }
+        catch (e) { showSaveToast("저장소 접근 실패(시크릿/용량 확인)"); return false; }
     }
     function safeJsonParse(raw, fallback) {
         if (!raw) return fallback;
-        try {
-            const parsed = JSON.parse(raw);
-            return parsed ?? fallback;
-        } catch (e) {
-            return fallback;
-        }
+        try { const parsed = JSON.parse(raw); return parsed ?? fallback; } catch (e) { return fallback; }
     }
 
     function formatDateToString(dateObj) {
-        const y = dateObj.getFullYear();
-        const m = dateObj.getMonth() + 1;
-        const d = dateObj.getDate();
+        const y = dateObj.getFullYear(); const m = dateObj.getMonth() + 1; const d = dateObj.getDate();
         const weekDays = ['일요일', '월요일', '화요일', '수요일', '목요일', '금요일', '토요일'];
         return `${y}년 ${m}월 ${d}일 ${weekDays[dateObj.getDay()]}`;
     }
-
     function parseDateFromKoreanFull(dStr) {
         const m = String(dStr || "").match(/(\d{4})\s*년\s*(\d{1,2})\s*월\s*(\d{1,2})\s*일/);
         if (!m) return null;
@@ -392,41 +385,28 @@
         dt.setHours(0, 0, 0, 0);
         return isNaN(dt.getTime()) ? null : dt;
     }
-
     function isDateInMonth(dStr, monthLabel) {
         const mNum = parseInt(String(monthLabel || "").replace("월", ""), 10);
         if (!mNum) return false;
         const match = String(dStr || "").match(/(\d{4})\s*년\s*(\d{1,2})\s*월\s*(\d{1,2})\s*일/);
         return match ? Number(match[2]) === mNum : false;
     }
-
     function normalizeKoreanFullDate(val) {
-        const s = String(val || "").trim();
-        if (!s) return "";
+        const s = String(val || "").trim(); if (!s) return "";
         const korMatch = s.match(/(\d{4})\s*년\s*(\d{1,2})\s*월\s*(\d{1,2})\s*일/);
-        if (korMatch) {
-            const dt = new Date(Number(korMatch[1]), Number(korMatch[2]) - 1, Number(korMatch[3]));
-            if (!isNaN(dt.getTime())) return formatDateToString(dt);
-        }
+        if (korMatch) { const dt = new Date(Number(korMatch[1]), Number(korMatch[2]) - 1, Number(korMatch[3])); if (!isNaN(dt.getTime())) return formatDateToString(dt); }
         const isoMatch = s.match(/^(\d{4})[-./](\d{1,2})[-./](\d{1,2})/);
-        if (isoMatch) {
-            const dt = new Date(Number(isoMatch[1]), Number(isoMatch[2]) - 1, Number(isoMatch[3]));
-            if (!isNaN(dt.getTime())) return formatDateToString(dt);
-        }
-        const parsed = new Date(s);
-        if (!isNaN(parsed.getTime())) return formatDateToString(parsed);
+        if (isoMatch) { const dt = new Date(Number(isoMatch[1]), Number(isoMatch[2]) - 1, Number(isoMatch[3])); if (!isNaN(dt.getTime())) return formatDateToString(dt); }
+        const parsed = new Date(s); if (!isNaN(parsed.getTime())) return formatDateToString(parsed);
         return s;
     }
-
     function normalizeScoreValue(raw) {
         const s = String(raw ?? "").trim();
         if (s === "10" || s.includes("참석(운동)") || s.includes("운동")) return 10;
         if (s === "5" || s === "참석") return 5;
         if (s === "99" || s.includes("대회")) return 99;
-        const num = Number(s);
-        return [10, 5, 99].includes(num) ? num : 0;
+        const num = Number(s); return [10, 5, 99].includes(num) ? num : 0;
     }
-
     function normalizeLogsList(logsArr) {
         if (!Array.isArray(logsArr)) return [];
         const uniqueMap = new Map();
@@ -437,19 +417,14 @@
             const score = normalizeScoreValue(l.score ?? l.Score ?? l.점수 ?? "");
             if (name && date && [10, 5, 99].includes(score)) {
                 let month = Number(l.month ?? l.Month ?? l.월) || 0;
-                if (!month) {
-                    const mMatch = date.match(/(\d+)월/);
-                    if (mMatch) month = parseInt(mMatch[1], 10);
-                }
+                if (!month) { const mMatch = date.match(/(\d+)월/); if (mMatch) month = parseInt(mMatch[1], 10); }
                 uniqueMap.set(date + "_" + name, { name, date, score, month });
             }
         });
         return Array.from(uniqueMap.values());
     }
 
-    const currentYear = new Date().getFullYear();
-    const nextYear = currentYear + 1;
-
+    const currentYear = new Date().getFullYear(); const nextYear = currentYear + 1;
     let globalMembers = safeJsonParse(safeStorageGet('todal_members_v26'), [...DEFAULT_MEMBERS]);
     let globalLogs = normalizeLogsList(safeJsonParse(safeStorageGet('todal_logs_v26'), []));
     let dateEvents = safeJsonParse(safeStorageGet('todal_events_v26'), {});
@@ -461,251 +436,106 @@
 
     let adminPassword = safeStorageGet('todal_admin_pwd') || "1234";
     let isAdminLoggedIn = sessionStorage.getItem('todal_admin_logged_in') === 'true';
-    let adminSearchKeyword = "";
-    let editingEventKey = "";
-    let isSavingPendingLogs = false;
+    let adminSearchKeyword = ""; let editingEventKey = ""; let isSavingPendingLogs = false;
 
     let selectedDateStr = normalizeKoreanFullDate(safeStorageGet('todal_selected_date')) || "";
     let scheduleViewYear = Number(safeStorageGet('todal_schedule_year')) || currentYear;
     let checkinSelectedMonth = safeStorageGet('todal_selected_month') || (String(new Date().getMonth() + 1) + "월");
-    let statsSelectedMonth = "전체";
-    let selectedStatsYear = currentYear;
-    let monthlyMatrixMode = "pts"; // "pts" | "cnt"
-    let activePaneIndex = 0;
+    let statsSelectedMonth = "전체"; let selectedStatsYear = currentYear; let monthlyMatrixMode = "pts"; let activePaneIndex = 0;
 
     document.getElementById('current-year-text').innerText = selectedStatsYear;
 
-    function getPendingLogCount() {
-        return Object.keys(pendingLogMap || {}).length;
-    }
-
-    function sortMembers() {
-        if (!Array.isArray(globalMembers) || globalMembers.length === 0) globalMembers = [...DEFAULT_MEMBERS];
-        globalMembers.sort((a, b) => String(a.name).localeCompare(String(b.name), 'ko'));
-    }
-
+    function getPendingLogCount() { return Object.keys(pendingLogMap || {}).length; }
+    function sortMembers() { if (!Array.isArray(globalMembers) || globalMembers.length === 0) globalMembers = [...DEFAULT_MEMBERS]; globalMembers.sort((a, b) => String(a.name).localeCompare(String(b.name), 'ko')); }
     function getSaturdaysOfYears(years) {
         const saturdays = [];
-        years.forEach(yr => {
-            let d = new Date(yr, 0, 1);
-            while (d.getDay() !== 6) d.setDate(d.getDate() + 1);
-            while (d.getFullYear() === yr) {
-                saturdays.push(formatDateToString(new Date(d)));
-                d.setDate(d.getDate() + 7);
-            }
-        });
+        years.forEach(yr => { let d = new Date(yr, 0, 1); while (d.getDay() !== 6) d.setDate(d.getDate() + 1); while (d.getFullYear() === yr) { saturdays.push(formatDateToString(new Date(d))); d.setDate(d.getDate() + 7); } });
         return saturdays;
     }
-
     const allSaturdays = getSaturdaysOfYears([currentYear, nextYear]);
 
-    function isFutureDateStr(dStr) {
-        const dt = parseDateFromKoreanFull(dStr);
-        if (!dt) return false;
-        const today = new Date();
-        today.setHours(0, 0, 0, 0);
-        return dt > today;
-    }
-
-    function isScheduledNextYearJan(dStr) {
-        const now = new Date();
-        const dt = parseDateFromKoreanFull(dStr);
-        if (!dt) return false;
-        return now.getMonth() === 11 && dt.getFullYear() === nextYear && dt.getMonth() === 0;
-    }
-
-    function isWithinOneMonthAhead(dStr) {
-        const dt = parseDateFromKoreanFull(dStr);
-        if (!dt) return false;
-        const today = new Date();
-        today.setHours(0, 0, 0, 0);
-        const limit = new Date(today);
-        limit.setDate(limit.getDate() + 31);
-        return dt <= limit;
-    }
-
-    function isScheduleYearVisible(year) {
-        return scheduleYearVisibility[year] !== false;
-    }
-
+    function isFutureDateStr(dStr) { const dt = parseDateFromKoreanFull(dStr); if (!dt) return false; const today = new Date(); today.setHours(0, 0, 0, 0); return dt > today; }
+    function isScheduledNextYearJan(dStr) { const now = new Date(); const dt = parseDateFromKoreanFull(dStr); if (!dt) return false; return now.getMonth() === 11 && dt.getFullYear() === nextYear && dt.getMonth() === 0; }
+    function isWithinOneMonthAhead(dStr) { const dt = parseDateFromKoreanFull(dStr); if (!dt) return false; const today = new Date(); today.setHours(0, 0, 0, 0); const limit = new Date(today); limit.setDate(limit.getDate() + 31); return dt <= limit; }
+    function isScheduleYearVisible(year) { return scheduleYearVisibility[year] !== false; }
     function getEventForDate(dStr) {
-        const targetKey = normalizeKoreanFullDate(dStr);
-        if (!targetKey) return "";
+        const targetKey = normalizeKoreanFullDate(dStr); if (!targetKey) return "";
         if (dateEvents[targetKey]) return dateEvents[targetKey];
-        for (const [k, v] of Object.entries(dateEvents || {})) {
-            if (normalizeKoreanFullDate(k) === targetKey && String(v || "").trim()) {
-                return String(v).trim();
-            }
-        }
+        for (const [k, v] of Object.entries(dateEvents || {})) { if (normalizeKoreanFullDate(k) === targetKey && String(v || "").trim()) return String(v).trim(); }
         return "";
     }
-
-    function getVenueForDate(dStr) {
-        const key = normalizeKoreanFullDate(dStr);
-        return String(saturdayVenues[key] || "").trim();
-    }
-
+    function getVenueForDate(dStr) { const key = normalizeKoreanFullDate(dStr); return String(saturdayVenues[key] || "").trim(); }
     function formatSaturdayTitle(dStr) {
         const mdMatch = dStr.match(/(\d{1,2})월\s*(\d{1,2})일/);
         const base = mdMatch ? `${mdMatch[1]}월 ${mdMatch[2]}일  토달` : dStr.replace(/^\d{4}년\s*/, '');
         const venue = getVenueForDate(dStr);
         return venue ? `${base} - <span class="saturday-venue-text">${venue}</span>` : base;
     }
-
     function updateSwipeWrapperHeight() {
         const calculate = () => {
             const wrapper = document.getElementById('swipe-wrapper');
             const panes = [document.getElementById('pane-checkin'), document.getElementById('pane-stats')];
-            if (wrapper && panes[activePaneIndex]) {
-                const h = panes[activePaneIndex].scrollHeight;
-                if (h > 0) wrapper.style.height = (h + 20) + 'px';
-            }
+            if (wrapper && panes[activePaneIndex]) { const h = panes[activePaneIndex].scrollHeight; if (h > 0) wrapper.style.height = (h + 20) + 'px'; }
         };
-        requestAnimationFrame(calculate);
-        setTimeout(calculate, 80);
+        requestAnimationFrame(calculate); setTimeout(calculate, 80);
     }
-
     function applyStatsTabVisibility() {
-        const statsBtn = document.getElementById('tab-stats-btn');
-        const visible = yearStatsVisibility[selectedStatsYear] !== false;
+        const statsBtn = document.getElementById('tab-stats-btn'); const visible = yearStatsVisibility[selectedStatsYear] !== false;
         if (!statsBtn) return;
-
-        if (!visible && !isAdminLoggedIn) {
-            statsBtn.classList.add('hidden');
-            if (activePaneIndex === 1) switchTab(0);
-        } else {
-            statsBtn.classList.remove('hidden');
-            statsBtn.style.opacity = visible ? '1' : '0.55';
-        }
+        if (!visible && !isAdminLoggedIn) { statsBtn.classList.add('hidden'); if (activePaneIndex === 1) switchTab(0); }
+        else { statsBtn.classList.remove('hidden'); statsBtn.style.opacity = visible ? '1' : '0.55'; }
     }
-
     function syncAdminUIState() {
-        const statusBar = document.getElementById('admin-status-bar');
-        const footerHint = document.getElementById('footer-admin-hint');
-        const adminBtn = document.getElementById('admin-open-btn');
-        const panel = document.getElementById('admin-panel');
-
-        if (isAdminLoggedIn) {
-            statusBar.classList.remove('hidden');
-            footerHint.textContent = "관리자 로그인됨";
-            adminBtn.textContent = "⚙️ 설정창 열기/닫기";
-        } else {
-            statusBar.classList.add('hidden');
-            footerHint.textContent = "출석체크는 관리자 모드에서 가능합니다";
-            adminBtn.textContent = "⚙️ 관리자";
-            panel.classList.add('hidden');
-        }
-        if (!isAdminLoggedIn && !isScheduleYearVisible(scheduleViewYear)) {
-            scheduleViewYear = currentYear;
-            safeStorageSet('todal_schedule_year', String(scheduleViewYear));
-        }
-        initScheduleYearButtons();
-        initStatsYearButtons();
-        initCheckinMonthButtons();
-        applyStatsTabVisibility();
-        renderSaturdayVerticalList();
-        renderStats();
+        const statusBar = document.getElementById('admin-status-bar'); const footerHint = document.getElementById('footer-admin-hint');
+        const adminBtn = document.getElementById('admin-open-btn'); const panel = document.getElementById('admin-panel');
+        if (isAdminLoggedIn) { statusBar.classList.remove('hidden'); footerHint.textContent = "관리자 로그인됨"; adminBtn.textContent = "⚙️ 설정창 열기/닫기"; }
+        else { statusBar.classList.add('hidden'); footerHint.textContent = "출석체크는 관리자 모드에서 가능합니다"; adminBtn.textContent = "⚙️ 관리자"; panel.classList.add('hidden'); }
+        if (!isAdminLoggedIn && !isScheduleYearVisible(scheduleViewYear)) { scheduleViewYear = currentYear; safeStorageSet('todal_schedule_year', String(scheduleViewYear)); }
+        initScheduleYearButtons(); initStatsYearButtons(); initCheckinMonthButtons(); applyStatsTabVisibility(); renderSaturdayVerticalList(); renderStats();
     }
-
-    function logoutAdminMode() {
-        isAdminLoggedIn = false;
-        sessionStorage.removeItem('todal_admin_logged_in');
-        resetEventForm();
-        syncAdminUIState();
-    }
-
-    function hideAdminPanelOnly() {
-        document.getElementById('admin-panel').classList.add('hidden');
-        updateSwipeWrapperHeight();
-    }
+    function logoutAdminMode() { isAdminLoggedIn = false; sessionStorage.removeItem('todal_admin_logged_in'); resetEventForm(); syncAdminUIState(); }
+    function hideAdminPanelOnly() { document.getElementById('admin-panel').classList.add('hidden'); updateSwipeWrapperHeight(); }
 
     function initScheduleYearButtons() {
-        const wrap = document.getElementById('checkin-year-buttons');
-        if (!wrap) return;
-        wrap.innerHTML = '';
+        const wrap = document.getElementById('checkin-year-buttons'); if (!wrap) return; wrap.innerHTML = '';
         [currentYear, nextYear].forEach(yr => {
-            const visible = isScheduleYearVisible(yr);
-            if (!visible && !isAdminLoggedIn) return;
-            const btn = document.createElement('button');
-            btn.type = 'button';
-            btn.className = `year-btn ${yr === scheduleViewYear ? 'active' : ''}`;
+            const visible = isScheduleYearVisible(yr); if (!visible && !isAdminLoggedIn) return;
+            const btn = document.createElement('button'); btn.type = 'button'; btn.className = `year-btn ${yr === scheduleViewYear ? 'active' : ''}`;
             btn.textContent = `${yr}년${!visible ? ' (숨김)' : ''}`;
-            btn.onclick = () => {
-                scheduleViewYear = yr;
-                safeStorageSet('todal_schedule_year', String(yr));
-                if (yr === nextYear && new Date().getMonth() === 11) {
-                    checkinSelectedMonth = "1월";
-                    safeStorageSet('todal_selected_month', checkinSelectedMonth);
-                }
-                initScheduleYearButtons();
-                initCheckinMonthButtons();
-                renderSaturdayVerticalList();
-            };
+            btn.onclick = () => { scheduleViewYear = yr; safeStorageSet('todal_schedule_year', String(yr)); if (yr === nextYear && new Date().getMonth() === 11) { checkinSelectedMonth = "1월"; safeStorageSet('todal_selected_month', checkinSelectedMonth); } initScheduleYearButtons(); initCheckinMonthButtons(); renderSaturdayVerticalList(); };
             wrap.appendChild(btn);
         });
     }
-
     function initStatsYearButtons() {
-        const wrap = document.getElementById('stats-year-buttons');
-        if (!wrap) return;
-        wrap.innerHTML = '';
+        const wrap = document.getElementById('stats-year-buttons'); if (!wrap) return; wrap.innerHTML = '';
         [currentYear, nextYear].forEach(yr => {
-            const visible = yearStatsVisibility[yr] !== false;
-            if (!visible && !isAdminLoggedIn) return;
-            const btn = document.createElement('button');
-            btn.type = 'button';
-            btn.className = `year-btn ${yr === selectedStatsYear ? 'active' : ''}`;
+            const visible = yearStatsVisibility[yr] !== false; if (!visible && !isAdminLoggedIn) return;
+            const btn = document.createElement('button'); btn.type = 'button'; btn.className = `year-btn ${yr === selectedStatsYear ? 'active' : ''}`;
             btn.textContent = `${yr}년${!visible ? ' (숨김)' : ''}`;
-            btn.onclick = () => {
-                selectedStatsYear = yr;
-                document.getElementById('current-year-text').innerText = selectedStatsYear;
-                initStatsYearButtons();
-                renderStats();
-            };
+            btn.onclick = () => { selectedStatsYear = yr; document.getElementById('current-year-text').innerText = selectedStatsYear; initStatsYearButtons(); renderStats(); };
             wrap.appendChild(btn);
         });
     }
-
     function initCheckinMonthButtons() {
-        const wrapper = document.getElementById('checkin-month-buttons');
-        wrapper.innerHTML = '';
-        const now = new Date();
-        const currentMonthNum = now.getMonth() + 1;
+        const wrapper = document.getElementById('checkin-month-buttons'); wrapper.innerHTML = '';
+        const now = new Date(); const currentMonthNum = now.getMonth() + 1;
         const allowNextMonthPreview = scheduleViewYear === currentYear || (scheduleViewYear === nextYear && currentMonthNum === 12);
-
         ["1월","2월","3월","4월","5월","6월","7월","8월","9월","10월","11월","12월"].forEach(m => {
-            const mNum = parseInt(m.replace("월", ""), 10);
-            const btn = document.createElement('button');
-            const isLockedMonth =
-                (scheduleViewYear === currentYear && mNum > currentMonthNum + 1) ||
-                (scheduleViewYear === nextYear && !(currentMonthNum === 12 && mNum === 1) && !isAdminLoggedIn);
-
+            const mNum = parseInt(m.replace("월", ""), 10); const btn = document.createElement('button');
+            const isLockedMonth = (scheduleViewYear === currentYear && mNum > currentMonthNum + 1) || (scheduleViewYear === nextYear && !(currentMonthNum === 12 && mNum === 1) && !isAdminLoggedIn);
             if (isLockedMonth && !allowNextMonthPreview) {
-                btn.className = 'month-btn disabled';
-                btn.style.background = '#f1f5f9';
-                btn.style.color = '#94a3b8';
-                btn.style.cursor = 'not-allowed';
-                btn.innerText = m + " 🔒";
+                btn.className = 'month-btn disabled'; btn.style.background = '#f1f5f9'; btn.style.color = '#94a3b8'; btn.style.cursor = 'not-allowed'; btn.innerText = m + " 🔒";
                 btn.onclick = () => alert("아직 다가오지 않은 미래 월입니다.");
             } else {
-                btn.className = `month-btn ${m === checkinSelectedMonth ? 'active' : ''}`;
-                btn.innerText = m;
+                btn.className = `month-btn ${m === checkinSelectedMonth ? 'active' : ''}`; btn.innerText = m;
                 btn.onclick = () => {
                     document.querySelectorAll('#checkin-month-buttons .month-btn:not(.disabled)').forEach(b => b.classList.remove('active'));
-                    btn.classList.add('active');
-                    checkinSelectedMonth = m;
-                    safeStorageSet('todal_selected_month', m);
-
+                    btn.classList.add('active'); checkinSelectedMonth = m; safeStorageSet('todal_selected_month', m);
                     const filtered = allSaturdays.filter(dStr => dStr.startsWith(scheduleViewYear + "년 ") && isDateInMonth(dStr, m));
                     if (filtered.length > 0) {
-                        const today = new Date();
-                        today.setHours(0, 0, 0, 0);
-                        const valid = filtered.filter(dStr => {
-                            const dt = parseDateFromKoreanFull(dStr);
-                            return dt && dt <= today;
-                        });
-                        selectedDateStr = valid.length > 0 ? valid[valid.length - 1] : filtered[0];
-                        safeStorageSet('todal_selected_date', selectedDateStr);
+                        const today = new Date(); today.setHours(0, 0, 0, 0);
+                        const valid = filtered.filter(dStr => { const dt = parseDateFromKoreanFull(dStr); return dt && dt <= today; });
+                        selectedDateStr = valid.length > 0 ? valid[valid.length - 1] : filtered[0]; safeStorageSet('todal_selected_date', selectedDateStr);
                     }
                     renderSaturdayVerticalList();
                 };
@@ -713,80 +543,43 @@
             wrapper.appendChild(btn);
         });
     }
-
     function initStatsMonthButtons() {
-        const wrapper = document.getElementById('stats-month-buttons');
-        wrapper.innerHTML = '';
+        const wrapper = document.getElementById('stats-month-buttons'); wrapper.innerHTML = '';
         ["전체","1월","2월","3월","4월","5월","6월","7월","8월","9월","10월","11월","12월"].forEach(m => {
-            const btn = document.createElement('button');
-            btn.className = `month-btn ${m === statsSelectedMonth ? 'active' : ''}`;
-            btn.innerText = m;
-            btn.onclick = () => {
-                document.querySelectorAll('#stats-month-buttons .month-btn').forEach(b => b.classList.remove('active'));
-                btn.classList.add('active');
-                statsSelectedMonth = m;
-                renderStats();
-            };
+            const btn = document.createElement('button'); btn.className = `month-btn ${m === statsSelectedMonth ? 'active' : ''}`; btn.innerText = m;
+            btn.onclick = () => { document.querySelectorAll('#stats-month-buttons .month-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); statsSelectedMonth = m; renderStats(); };
             wrapper.appendChild(btn);
         });
     }
-
     function renderSaturdayVerticalList() {
-        const wrapper = document.getElementById('saturday-vertical-wrapper');
-        const header = document.getElementById('saturday-list-header');
-        if (!wrapper) return;
-        wrapper.innerHTML = '';
+        const wrapper = document.getElementById('saturday-vertical-wrapper'); const header = document.getElementById('saturday-list-header');
+        if (!wrapper) return; wrapper.innerHTML = '';
         if (header) header.innerText = `📅 ${scheduleViewYear}년 ${checkinSelectedMonth} 토달 출석현황`;
-
-        if (!isScheduleYearVisible(scheduleViewYear) && !isAdminLoggedIn) {
-            wrapper.innerHTML = `<div class="loading">${scheduleViewYear}년 일정은 숨김 처리되었습니다.</div>`;
-            renderCheckinList();
-            return;
-        }
-
+        if (!isScheduleYearVisible(scheduleViewYear) && !isAdminLoggedIn) { wrapper.innerHTML = `<div class="loading">${scheduleViewYear}년 일정은 숨김 처리되었습니다.</div>`; renderCheckinList(); return; }
         const filteredSaturdays = allSaturdays.filter(dStr => dStr.startsWith(scheduleViewYear + "년 ") && isDateInMonth(dStr, checkinSelectedMonth));
-        const today = new Date();
-        today.setHours(0, 0, 0, 0);
-
-        const validSaturdays = filteredSaturdays.filter(dStr => {
-            const dt = parseDateFromKoreanFull(dStr);
-            return dt && dt <= today;
-        });
-
-        if (!selectedDateStr || !filteredSaturdays.includes(selectedDateStr)) {
-            selectedDateStr = validSaturdays.length > 0 ? validSaturdays[validSaturdays.length - 1] : filteredSaturdays[0];
-        }
-
+        const today = new Date(); today.setHours(0, 0, 0, 0);
+        const validSaturdays = filteredSaturdays.filter(dStr => { const dt = parseDateFromKoreanFull(dStr); return dt && dt <= today; });
+        if (!selectedDateStr || !filteredSaturdays.includes(selectedDateStr)) selectedDateStr = validSaturdays.length > 0 ? validSaturdays[validSaturdays.length - 1] : filteredSaturdays[0];
         const dateStatsMap = {};
         globalLogs.forEach(log => {
-            const dStr = normalizeKoreanFullDate(log.date);
-            const sNum = Number(log.score);
+            const dStr = normalizeKoreanFullDate(log.date); const sNum = Number(log.score);
             if ([10, 5, 99].includes(sNum)) {
                 if (!dateStatsMap[dStr]) dateStatsMap[dStr] = { workout: 0, attend: 0, comp: 0, total: 0 };
-                if (sNum === 10) dateStatsMap[dStr].workout += 1;
-                else if (sNum === 5) dateStatsMap[dStr].attend += 1;
-                else if (sNum === 99) dateStatsMap[dStr].comp += 1;
+                if (sNum === 10) dateStatsMap[dStr].workout += 1; else if (sNum === 5) dateStatsMap[dStr].attend += 1; else if (sNum === 99) dateStatsMap[dStr].comp += 1;
                 dateStatsMap[dStr].total += 1;
             }
         });
-
         filteredSaturdays.forEach(dStr => {
             const btn = document.createElement('button');
-            const isFuture = isFutureDateStr(dStr);
-            const isNextYearJanScheduled = isScheduledNextYearJan(dStr);
-            const canPreview = isWithinOneMonthAhead(dStr) || isAdminLoggedIn;
-            const isSelected = dStr === selectedDateStr;
-            const eventTitle = getEventForDate(dStr);
-            const st = dateStatsMap[dStr] || { workout: 0, attend: 0, comp: 0, total: 0 };
+            const isFuture = isFutureDateStr(dStr); const isNextYearJanScheduled = isScheduledNextYearJan(dStr);
+            const canPreview = isWithinOneMonthAhead(dStr) || isAdminLoggedIn; const isSelected = dStr === selectedDateStr;
+            const eventTitle = getEventForDate(dStr); const st = dateStatsMap[dStr] || { workout: 0, attend: 0, comp: 0, total: 0 };
             const titleText = formatSaturdayTitle(dStr);
-
             if (isNextYearJanScheduled && !isAdminLoggedIn) {
-                btn.className = 'saturday-item-btn disabled';
-                btn.innerHTML = `<span class="saturday-date-text">🔒 ${titleText} (예정)</span>`;
+                btn.className = 'saturday-item-btn disabled'; btn.innerHTML = `<span class="saturday-date-text">🔒 ${titleText} (예정)</span>`;
                 btn.onclick = () => { selectedDateStr = dStr; safeStorageSet('todal_selected_date', dStr); renderSaturdayVerticalList(); };
             } else if (isFuture && !canPreview) {
-                btn.className = 'saturday-item-btn disabled';
-                btn.innerHTML = `<span class="saturday-date-text">🔒 ${titleText} (예정)</span>`;
+                btn.className = 'saturday-item-btn disabled'; btn.innerHTML = `<span class="saturday-date-text">🔒 ${titleText} (예정)</span>`;
                 btn.onclick = () => alert("아직 다가오지 않은 미래 날짜입니다.");
             } else if (eventTitle) {
                 btn.className = `saturday-item-btn event-locked ${isSelected ? 'active' : ''}`;
@@ -794,845 +587,276 @@
                 btn.onclick = () => { selectedDateStr = dStr; safeStorageSet('todal_selected_date', dStr); renderSaturdayVerticalList(); };
             } else {
                 btn.className = `saturday-item-btn ${isSelected ? 'active' : ''}`;
-                btn.innerHTML = `
-                    <span class="saturday-date-text">${isFuture ? '🔒 ' : ''}${titleText}</span>
-                    <span class="saturday-stat-badge">${isFuture ? '예정 (출석체크 잠금)' : `총 ${st.total}명 (참석(운동): ${st.workout}, 참석: ${st.attend}, 대회: ${st.comp})`}</span>
-                `;
+                btn.innerHTML = `<span class="saturday-date-text">${isFuture ? '🔒 ' : ''}${titleText}</span><span class="saturday-stat-badge">${isFuture ? '예정 (출석체크 잠금)' : `총 ${st.total}명 (참석(운동): ${st.workout}, 참석: ${st.attend}, 대회: ${st.comp})`}</span>`;
                 btn.onclick = () => { selectedDateStr = dStr; safeStorageSet('todal_selected_date', dStr); renderSaturdayVerticalList(); };
             }
             wrapper.appendChild(btn);
         });
-
         renderCheckinList();
     }
-
     function renderCheckinList() {
         const listEl = document.getElementById('member-list');
-        if (!selectedDateStr) {
-            listEl.innerHTML = "<div class='loading'>선택된 토요일이 없습니다.</div>";
-            return;
-        }
-
-        const eventTitle = getEventForDate(selectedDateStr);
-        const isFuture = isFutureDateStr(selectedDateStr);
+        if (!selectedDateStr) { listEl.innerHTML = "<div class='loading'>선택된 토요일이 없습니다.</div>"; return; }
+        const eventTitle = getEventForDate(selectedDateStr); const isFuture = isFutureDateStr(selectedDateStr);
         const normalizedSelected = normalizeKoreanFullDate(selectedDateStr);
         const dayLogs = globalLogs.filter(l => normalizeKoreanFullDate(l.date) === normalizedSelected);
         const scoreMap = new Map(dayLogs.map(l => [l.name, l.score]));
-
-        const workoutNames = [];
-        const attendNames = [];
-        const compNames = [];
-
+        const workoutNames = [], attendNames = [], compNames = [];
         sortMembers();
-        globalMembers.forEach(m => {
-            const sc = scoreMap.get(m.name);
-            if (sc === 10) workoutNames.push(m.name);
-            else if (sc === 5) attendNames.push(m.name);
-            else if (sc === 99) compNames.push(m.name);
-        });
-
-        const makeColHtml = (cls, title, sub, names) => `
-            <div class="checkin-column-box ${cls}">
-                <div class="checkin-column-title">${title}<span class="checkin-column-sub">${sub}</span></div>
-                <div class="checkin-column-names">
-                    ${names.length ? names.map((n, i) => `
-                        <div class="checkin-name-item ${isAdminLoggedIn && !isFuture ? 'admin-clickable' : ''}" ${isAdminLoggedIn && !isFuture ? `onclick="setScore('${n}', 0)"` : ''}>
-                            <span class="checkin-item-num">${i + 1}.</span><span>${n}</span>
-                        </div>
-                    `).join('') : `<div style="color:#94a3b8; text-align:center; padding:6px 0;">없음</div>`}
-                </div>
-            </div>
-        `;
-
-        let html = `
-            <div class="saturday-list-title" style="margin-bottom:6px;">📍 ${formatSaturdayTitle(selectedDateStr)}</div>
-            ${eventTitle ? `<div class="event-banner">📌 ${eventTitle} (공식대회·행사로 출석체크 제한)</div>` : ''}
-            ${isFuture ? `<div class="event-banner">🔒 예정된 일정입니다. 출석체크는 잠겨 있습니다.</div>` : ''}
-            <div class="checkin-triple-container">
-                ${makeColHtml('col-workout', '참석(운동)', `${workoutNames.length}명`, workoutNames)}
-                ${makeColHtml('col-attend', '참석', `${attendNames.length}명`, attendNames)}
-                ${makeColHtml('col-comp', '대회', `${compNames.length}명`, compNames)}
-            </div>
-        `;
-
+        globalMembers.forEach(m => { const sc = scoreMap.get(m.name); if (sc === 10) workoutNames.push(m.name); else if (sc === 5) attendNames.push(m.name); else if (sc === 99) compNames.push(m.name); });
+        const makeColHtml = (cls, title, sub, names) => `<div class="checkin-column-box ${cls}"><div class="checkin-column-title">${title}<span class="checkin-column-sub">${sub}</span></div><div class="checkin-column-names">${names.length ? names.map((n, i) => `<div class="checkin-name-item ${isAdminLoggedIn && !isFuture ? 'admin-clickable' : ''}" ${isAdminLoggedIn && !isFuture ? `onclick="setScore('${n}', 0)"` : ''}><span class="checkin-item-num">${i + 1}.</span><span>${n}</span></div>`).join('') : `<div style="color:#94a3b8; text-align:center; padding:6px 0;">없음</div>`}</div></div>`;
+        let html = `<div class="saturday-list-title" style="margin-bottom:6px;">📍 ${formatSaturdayTitle(selectedDateStr)}</div>${eventTitle ? `<div class="event-banner">📌 ${eventTitle} (공식대회·행사로 출석체크 제한)</div>` : ''}${isFuture ? `<div class="event-banner">🔒 예정된 일정입니다. 출석체크는 잠겨 있습니다.</div>` : ''}<div class="checkin-triple-container">${makeColHtml('col-workout', '참석(운동)', `${workoutNames.length}명`, workoutNames)}${makeColHtml('col-attend', '참석', `${attendNames.length}명`, attendNames)}${makeColHtml('col-comp', '대회', `${compNames.length}명`, compNames)}</div>`;
         if (isAdminLoggedIn && !eventTitle && !isFuture) {
-            const pendingCount = getPendingLogCount();
-            const statusClass = pendingCount > 0 ? 'dirty' : '';
-            const statusLabel = isSavingPendingLogs
-                ? '시트에 저장 중...'
-                : (pendingCount > 0 ? `미저장 변경 ${pendingCount}건 (저장 버튼을 눌러야 반영)` : '모두 저장됨 (변경사항 없음)');
+            const pendingCount = getPendingLogCount(); const statusClass = pendingCount > 0 ? 'dirty' : '';
+            const statusLabel = isSavingPendingLogs ? '시트에 저장 중...' : (pendingCount > 0 ? `미저장 변경 ${pendingCount}건 (저장 버튼을 눌러야 반영)` : '모두 저장됨 (변경사항 없음)');
             const btnDisabled = isSavingPendingLogs || pendingCount === 0 ? 'disabled' : '';
             const btnLabel = isSavingPendingLogs ? '저장 중...' : (pendingCount > 0 ? `💾 저장 (${pendingCount})` : '💾 저장');
-
-            html += `
-                <div class="save-action-bar sticky">
-                    <div class="save-status-text ${statusClass}">${statusLabel}</div>
-                    <button type="button" class="save-logs-btn" onclick="savePendingLogsToServer()" ${btnDisabled}>${btnLabel}</button>
-                </div>
-                <div class="search-box-container">
-                    <input type="text" class="search-input" placeholder="회원 이름 검색..." value="${adminSearchKeyword}" oninput="adminSearchKeyword = this.value.trim(); renderCheckinList();">
-                </div>
-            `;
+            html += `<div class="save-action-bar sticky"><div class="save-status-text ${statusClass}">${statusLabel}</div><button type="button" class="save-logs-btn" onclick="savePendingLogsToServer()" ${btnDisabled}>${btnLabel}</button></div><div class="search-box-container"><input type="text" class="search-input" placeholder="회원 이름 검색..." value="${adminSearchKeyword}" oninput="adminSearchKeyword = this.value.trim(); renderCheckinList();"></div>`;
             const filteredMembers = globalMembers.filter(m => !adminSearchKeyword || m.name.includes(adminSearchKeyword));
             html += filteredMembers.map((m, idx) => {
-                const cur = scoreMap.get(m.name) || 0;
-                const pendingKey = normalizedSelected + "_" + m.name;
-                const pendingItem = pendingLogMap[pendingKey];
-                const isPending = Boolean(pendingItem);
+                const cur = scoreMap.get(m.name) || 0; const pendingKey = normalizedSelected + "_" + m.name;
+                const pendingItem = pendingLogMap[pendingKey]; const isPending = Boolean(pendingItem);
                 const isPendingCancel = isPending && Number(pendingItem.score) === 0;
-                return `
-                    <div class="member-card ${isPending ? 'pending-change' : ''}">
-                        <div class="member-info">
-                            <span class="member-index">${idx + 1}</span>
-                            <span class="member-name">${m.name}${isPending ? ' *' : ''}</span>
-                        </div>
-                        <div class="btn-group">
-                            <button type="button" class="${cur === 10 ? 'active-score' : ''}" onclick="setScore('${m.name}', 10)">운동(10)</button>
-                            <button type="button" class="${cur === 5 ? 'active-score' : ''}" onclick="setScore('${m.name}', 5)">참석(5)</button>
-                            <button type="button" class="${cur === 99 ? 'active-score' : ''}" onclick="setScore('${m.name}', 99)">대회(10)</button>
-                            <button type="button" class="${isPendingCancel ? 'active-cancel' : ''}" onclick="setScore('${m.name}', 0)">취소</button>
-                        </div>
-                    </div>
-                `;
+                return `<div class="member-card ${isPending ? 'pending-change' : ''}"><div class="member-info"><span class="member-index">${idx + 1}</span><span class="member-name">${m.name}${isPending ? ' *' : ''}</span></div><div class="btn-group"><button type="button" class="${cur === 10 ? 'active-score' : ''}" onclick="setScore('${m.name}', 10)">운동(10)</button><button type="button" class="${cur === 5 ? 'active-score' : ''}" onclick="setScore('${m.name}', 5)">참석(5)</button><button type="button" class="${cur === 99 ? 'active-score' : ''}" onclick="setScore('${m.name}', 99)">대회(10)</button><button type="button" class="${isPendingCancel ? 'active-cancel' : ''}" onclick="setScore('${m.name}', 0)">취소</button></div></div>`;
             }).join('');
-
-            html += `
-                <button type="button" class="save-logs-btn full" onclick="savePendingLogsToServer()" ${btnDisabled}>
-                    ${isSavingPendingLogs ? '시트에 저장 중...' : (pendingCount > 0 ? `💾 출석체크 저장 (${pendingCount}건)` : '💾 출석체크 저장 (변경사항 없음)')}
-                </button>
-            `;
+            html += `<button type="button" class="save-logs-btn full" onclick="savePendingLogsToServer()" ${btnDisabled}>${isSavingPendingLogs ? '시트에 저장 중...' : (pendingCount > 0 ? `💾 출석체크 저장 (${pendingCount}건)` : '💾 출석체크 저장 (변경사항 없음)')}</button>`;
         }
-
-        listEl.innerHTML = html;
-        updateSwipeWrapperHeight();
+        listEl.innerHTML = html; updateSwipeWrapperHeight();
     }
-
     function setScore(name, score) {
         if (!isAdminLoggedIn) return alert("관리자 모드에서만 출석체크가 가능합니다.");
         if (isFutureDateStr(selectedDateStr)) return alert("미래 날짜는 출석체크할 수 없습니다.");
         const normalizedDate = normalizeKoreanFullDate(selectedDateStr);
-        const mMatch = normalizedDate.match(/(\d+)월/);
-        const month = mMatch ? Number(mMatch[1]) : 0;
-
+        const mMatch = normalizedDate.match(/(\d+)월/); const month = mMatch ? Number(mMatch[1]) : 0;
         globalLogs = globalLogs.filter(l => !(l.name === name && normalizeKoreanFullDate(l.date) === normalizedDate));
-        if ([10, 5, 99].includes(score)) {
-            globalLogs.push({ name, date: normalizedDate, score, month });
-        }
+        if ([10, 5, 99].includes(score)) globalLogs.push({ name, date: normalizedDate, score, month });
         pendingLogMap[normalizedDate + "_" + name] = { name, date: normalizedDate, score, month, ts: Date.now() };
-
-        safeStorageSet('todal_logs_v26', JSON.stringify(globalLogs));
-        safeStorageSet('todal_pending_logs_v26', JSON.stringify(pendingLogMap));
+        safeStorageSet('todal_logs_v26', JSON.stringify(globalLogs)); safeStorageSet('todal_pending_logs_v26', JSON.stringify(pendingLogMap));
         showSaveToast(score === 0 ? `${name} 취소 선택됨 (저장 필요)` : `${name} 출석 선택됨 (저장 필요)`);
-
-        renderSaturdayVerticalList();
-        renderStats();
+        renderSaturdayVerticalList(); renderStats();
     }
-
     async function savePendingLogsToServer() {
         if (!isAdminLoggedIn) return alert("관리자 모드에서만 저장할 수 있습니다.");
         const entries = Object.entries(pendingLogMap || {});
         if (entries.length === 0 || isSavingPendingLogs) return;
-
-        isSavingPendingLogs = true;
-        renderCheckinList();
-
-        let successCount = 0;
-        let failCount = 0;
-
+        isSavingPendingLogs = true; renderCheckinList();
+        let successCount = 0, failCount = 0;
         for (const [key, item] of entries) {
-            if (!item || typeof item !== "object") {
-                delete pendingLogMap[key];
-                continue;
-            }
+            if (!item || typeof item !== "object") { delete pendingLogMap[key]; continue; }
             try {
-                await postToAppsScript({
-                    action: "saveLog",
-                    name: item.name,
-                    date: normalizeKoreanFullDate(item.date),
-                    score: Number(item.score) || 0,
-                    month: Number(item.month) || 0
-                });
-                const latest = pendingLogMap[key];
-                if (latest && latest.ts === item.ts) {
-                    delete pendingLogMap[key];
-                }
+                await postToAppsScript({ action: "saveLog", name: item.name, date: normalizeKoreanFullDate(item.date), score: Number(item.score) || 0, month: Number(item.month) || 0 });
+                const latest = pendingLogMap[key]; if (latest && latest.ts === item.ts) delete pendingLogMap[key];
                 successCount += 1;
-            } catch (e) {
-                console.warn("출석 저장 실패:", key, e);
-                failCount += 1;
-            }
+            } catch (e) { console.warn("출석 저장 실패:", key, e); failCount += 1; }
         }
-
         safeStorageSet('todal_pending_logs_v26', JSON.stringify(pendingLogMap));
         isSavingPendingLogs = false;
-
-        if (failCount > 0) {
-            showSaveToast(`저장 ${successCount}건 완료 / ${failCount}건 실패`);
-            alert(`일부 항목(${failCount}건) 저장에 실패했습니다. 네트워크 상태를 확인하고 저장 버튼을 다시 눌러주세요.`);
-        } else {
-            showSaveToast(`출석체크 ${successCount}건 저장 완료`);
-        }
-
-        renderSaturdayVerticalList();
-        renderStats();
+        if (failCount > 0) { showSaveToast(`저장 ${successCount}건 완료 / ${failCount}건 실패`); alert(`일부 항목(${failCount}건) 저장에 실패했습니다.`); }
+        else showSaveToast(`출석체크 ${successCount}건 저장 완료`);
+        renderSaturdayVerticalList(); renderStats();
     }
-
-    function setMonthlyMatrixMode(mode) {
-        monthlyMatrixMode = mode;
-        renderStats();
-    }
-
+    function setMonthlyMatrixMode(mode) { monthlyMatrixMode = mode; renderStats(); }
     function renderStats() {
-        const listEl = document.getElementById('stats-list');
-        const dateBox = document.getElementById('stats-current-date-text');
+        const listEl = document.getElementById('stats-list'); const dateBox = document.getElementById('stats-current-date-text');
         document.getElementById('current-year-text').innerText = selectedStatsYear;
-
         if (yearStatsVisibility[selectedStatsYear] === false && !isAdminLoggedIn) {
-            dateBox.innerText = `[ ${selectedStatsYear}년 누적현황 숨김 ]`;
-            listEl.innerHTML = `<div class="loading">관리자에 의해 ${selectedStatsYear}년 누적현황이 숨김 처리되었습니다.</div>`;
-            updateSwipeWrapperHeight();
-            return;
+            dateBox.innerText = `[ ${selectedStatsYear}년 누적현황 숨김 ]`; listEl.innerHTML = `<div class="loading">관리자에 의해 ${selectedStatsYear}년 누적현황이 숨김 처리되었습니다.</div>`; updateSwipeWrapperHeight(); return;
         }
-
         dateBox.innerText = `[ ${selectedStatsYear}년 ${statsSelectedMonth} 누적현황 ]`;
-
-        const ruleHtml = `
-            <div class="score-rule-box">
-                <span class="score-rule-badge w">운동참석(+10점)</span>
-                <span class="score-rule-badge a">참석(+5점)</span>
-                <span class="score-rule-badge c">대회(+10점)</span>
-            </div>
-        `;
-
+        const ruleHtml = `<div class="score-rule-box"><span class="score-rule-badge w">운동참석(+10점)</span><span class="score-rule-badge a">참석(+5점)</span><span class="score-rule-badge c">대회(+10점)</span></div>`;
         const yearLogs = globalLogs.filter(l => String(l.date || "").startsWith(selectedStatsYear + "년"));
-        const statMap = new Map();
-        const monthlyMap = new Map();
-
-        globalMembers.forEach(m => {
-            statMap.set(m.name, { name: m.name, w: 0, a: 0, c: 0, pts: 0 });
-            monthlyMap.set(m.name, { pts: Array(12).fill(0), cnt: Array(12).fill(0), totalPts: 0, totalCnt: 0 });
-        });
-
+        const statMap = new Map(), monthlyMap = new Map();
+        globalMembers.forEach(m => { statMap.set(m.name, { name: m.name, w: 0, a: 0, c: 0, pts: 0 }); monthlyMap.set(m.name, { pts: Array(12).fill(0), cnt: Array(12).fill(0), totalPts: 0, totalCnt: 0 }); });
         yearLogs.forEach(l => {
             const mIdx = (Number(l.month) || 0) - 1;
-            if (!monthlyMap.has(l.name)) {
-                monthlyMap.set(l.name, { pts: Array(12).fill(0), cnt: Array(12).fill(0), totalPts: 0, totalCnt: 0 });
-            }
+            if (!monthlyMap.has(l.name)) monthlyMap.set(l.name, { pts: Array(12).fill(0), cnt: Array(12).fill(0), totalPts: 0, totalCnt: 0 });
             const mm = monthlyMap.get(l.name);
             const addPts = l.score === 10 ? 10 : (l.score === 5 ? 5 : (l.score === 99 ? 10 : 0));
-            if (mIdx >= 0 && mIdx < 12 && addPts > 0) {
-                mm.pts[mIdx] += addPts;
-                mm.cnt[mIdx] += 1;
-                mm.totalPts += addPts;
-                mm.totalCnt += 1;
-            }
-
+            if (mIdx >= 0 && mIdx < 12 && addPts > 0) { mm.pts[mIdx] += addPts; mm.cnt[mIdx] += 1; mm.totalPts += addPts; mm.totalCnt += 1; }
             if (statsSelectedMonth !== "전체" && (l.month + "월") !== statsSelectedMonth) return;
             if (!statMap.has(l.name)) statMap.set(l.name, { name: l.name, w: 0, a: 0, c: 0, pts: 0 });
             const st = statMap.get(l.name);
-            if (l.score === 10) { st.w += 1; st.pts += 10; }
-            else if (l.score === 5) { st.a += 1; st.pts += 5; }
-            else if (l.score === 99) { st.c += 1; st.pts += 10; }
+            if (l.score === 10) { st.w += 1; st.pts += 10; } else if (l.score === 5) { st.a += 1; st.pts += 5; } else if (l.score === 99) { st.c += 1; st.pts += 10; }
         });
-
-        const rows = Array.from(statMap.values())
-            .filter(r => r.w + r.a + r.c > 0)
-            .sort((a, b) => b.pts - a.pts || b.w - a.w || a.name.localeCompare(b.name, 'ko'));
-
+        const rows = Array.from(statMap.values()).filter(r => r.w + r.a + r.c > 0).sort((a, b) => b.pts - a.pts || b.w - a.w || a.name.localeCompare(b.name, 'ko'));
         let tableHtml = '';
-        if (rows.length === 0) {
-            tableHtml = `<div class="loading">${selectedStatsYear}년 ${statsSelectedMonth} 집계 기록이 없습니다.</div>`;
-        } else {
-            let prevPts = null;
-            let currentRank = 0;
-            const rankedRows = rows.map((r, i) => {
-                if (prevPts === null || r.pts < prevPts) {
-                    currentRank = i + 1;
-                    prevPts = r.pts;
-                }
-                return { ...r, rank: currentRank };
-            });
-
-            tableHtml = `
-                <div class="excel-sheet-wrap">
-                    <table class="stats-excel-table">
-                        <thead>
-                            <tr>
-                                <th class="col-rank">순위</th>
-                                <th class="col-name">이름</th>
-                                <th class="col-w">운동</th>
-                                <th class="col-a">참석</th>
-                                <th class="col-c">대회</th>
-                                <th class="col-pts">점수</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            ${rankedRows.map(r => `
-                                <tr class="${r.rank === 1 ? 'top-1' : ''}">
-                                    <td class="col-rank">${r.rank}</td>
-                                    <td class="col-name">${r.name}</td>
-                                    <td class="col-w">${r.w}</td>
-                                    <td class="col-a">${r.a}</td>
-                                    <td class="col-c">${r.c}</td>
-                                    <td class="col-pts">${r.pts}</td>
-                                </tr>
-                            `).join('')}
-                        </tbody>
-                    </table>
-                </div>
-            `;
+        if (rows.length === 0) tableHtml = `<div class="loading">${selectedStatsYear}년 ${statsSelectedMonth} 집계 기록이 없습니다.</div>`;
+        else {
+            let prevPts = null, currentRank = 0;
+            const rankedRows = rows.map((r, i) => { if (prevPts === null || r.pts < prevPts) { currentRank = i + 1; prevPts = r.pts; } return { ...r, rank: currentRank }; });
+            tableHtml = `<div class="excel-sheet-wrap"><table class="stats-excel-table"><thead><tr><th class="col-rank">순위</th><th class="col-name">이름</th><th class="col-w">운동</th><th class="col-a">참석</th><th class="col-c">대회</th><th class="col-pts">점수</th></tr></thead><tbody>${rankedRows.map(r => `<tr class="${r.rank === 1 ? 'top-1' : ''}"><td class="col-rank">${r.rank}</td><td class="col-name">${r.name}</td><td class="col-w">${r.w}</td><td class="col-a">${r.a}</td><td class="col-c">${r.c}</td><td class="col-pts">${r.pts}</td></tr>`).join('')}</tbody></table></div>`;
         }
-
         let monthlyMatrixHtml = '';
         if (statsSelectedMonth === "전체") {
-            const matrixRows = Array.from(monthlyMap.entries())
-                .map(([name, mData]) => ({ name, ...mData }))
-                .filter(r => r.totalCnt > 0)
-                .sort((a, b) => b.totalPts - a.totalPts || b.totalCnt - a.totalCnt || a.name.localeCompare(b.name, 'ko'));
-
-            monthlyMatrixHtml = `
-                <div class="stats-section-title">
-                    <span>🗓️ ${selectedStatsYear}년 월별 현황</span>
-                    <div class="stats-mode-toggle">
-                        <button type="button" class="stats-mode-btn ${monthlyMatrixMode === 'pts' ? 'active' : ''}" onclick="setMonthlyMatrixMode('pts')">점수</button>
-                        <button type="button" class="stats-mode-btn ${monthlyMatrixMode === 'cnt' ? 'active' : ''}" onclick="setMonthlyMatrixMode('cnt')">횟수</button>
-                    </div>
-                </div>
-                <div class="excel-sheet-wrap">
-                    <table class="monthly-matrix-table">
-                        <thead>
-                            <tr>
-                                <th class="sticky-col">이름</th>
-                                <th>1월</th><th>2월</th><th>3월</th><th>4월</th><th>5월</th><th>6월</th>
-                                <th>7월</th><th>8월</th><th>9월</th><th>10월</th><th>11월</th><th>12월</th>
-                                <th>합계</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            ${matrixRows.length ? matrixRows.map(r => {
-                                const vals = monthlyMatrixMode === 'pts' ? r.pts : r.cnt;
-                                const totalVal = monthlyMatrixMode === 'pts' ? r.totalPts : r.totalCnt;
-                                return `
-                                    <tr>
-                                        <td class="sticky-col">${r.name}</td>
-                                        ${vals.map(v => `<td>${v || '-'}</td>`).join('')}
-                                        <td class="total-col">${totalVal}</td>
-                                    </tr>
-                                `;
-                            }).join('') : `<tr><td colspan="14" style="padding:14px; color:#64748b;">${selectedStatsYear}년 월별 기록이 없습니다.</td></tr>`}
-                        </tbody>
-                    </table>
-                </div>
-            `;
+            const matrixRows = Array.from(monthlyMap.entries()).map(([name, mData]) => ({ name, ...mData })).filter(r => r.totalCnt > 0).sort((a, b) => b.totalPts - a.totalPts || b.totalCnt - a.totalCnt || a.name.localeCompare(b.name, 'ko'));
+            monthlyMatrixHtml = `<div class="stats-section-title"><span>🗓️ ${selectedStatsYear}년 월별 현황</span><div class="stats-mode-toggle"><button type="button" class="stats-mode-btn ${monthlyMatrixMode === 'pts' ? 'active' : ''}" onclick="setMonthlyMatrixMode('pts')">점수</button><button type="button" class="stats-mode-btn ${monthlyMatrixMode === 'cnt' ? 'active' : ''}" onclick="setMonthlyMatrixMode('cnt')">횟수</button></div></div><div class="excel-sheet-wrap"><table class="monthly-matrix-table"><thead><tr><th class="sticky-col">이름</th><th>1월</th><th>2월</th><th>3월</th><th>4월</th><th>5월</th><th>6월</th><th>7월</th><th>8월</th><th>9월</th><th>10월</th><th>11월</th><th>12월</th><th>합계</th></tr></thead><tbody>${matrixRows.length ? matrixRows.map(r => { const vals = monthlyMatrixMode === 'pts' ? r.pts : r.cnt; const totalVal = monthlyMatrixMode === 'pts' ? r.totalPts : r.totalCnt; return `<tr><td class="sticky-col">${r.name}</td>${vals.map(v => `<td>${v || '-'}</td>`).join('')}<td class="total-col">${totalVal}</td></tr>`; }).join('') : `<tr><td colspan="14" style="padding:14px; color:#64748b;">${selectedStatsYear}년 월별 기록이 없습니다.</td></tr>`}</tbody></table></div>`;
         }
-
-        listEl.innerHTML = ruleHtml + tableHtml + monthlyMatrixHtml;
-        updateSwipeWrapperHeight();
+        listEl.innerHTML = ruleHtml + tableHtml + monthlyMatrixHtml; updateSwipeWrapperHeight();
     }
-
     function switchTab(index) {
-        activePaneIndex = index;
-        const container = document.getElementById('swipe-container');
-        const checkinBtn = document.getElementById('tab-checkin-btn');
-        const statsBtn = document.getElementById('tab-stats-btn');
+        activePaneIndex = index; const container = document.getElementById('swipe-container');
+        const checkinBtn = document.getElementById('tab-checkin-btn'); const statsBtn = document.getElementById('tab-stats-btn');
         const statsHidden = (yearStatsVisibility[selectedStatsYear] === false && !isAdminLoggedIn);
-
         if (index === 1 && statsHidden) index = 0;
-
-        checkinBtn.classList.toggle('active', index === 0);
-        statsBtn.classList.toggle('active', index === 1);
-        document.getElementById('pane-checkin').classList.toggle('active-pane', index === 0);
-        document.getElementById('pane-stats').classList.toggle('active-pane', index === 1);
-        container.classList.remove('dragging');
-        container.style.transform = index === 0 ? 'translateX(0%)' : 'translateX(-50%)';
-
-        if (index === 0) renderSaturdayVerticalList();
-        else {
-            initStatsYearButtons();
-            renderStats();
-        }
+        checkinBtn.classList.toggle('active', index === 0); statsBtn.classList.toggle('active', index === 1);
+        document.getElementById('pane-checkin').classList.toggle('active-pane', index === 0); document.getElementById('pane-stats').classList.toggle('active-pane', index === 1);
+        container.classList.remove('dragging'); container.style.transform = index === 0 ? 'translateX(0%)' : 'translateX(-50%)';
+        if (index === 0) renderSaturdayVerticalList(); else { initStatsYearButtons(); renderStats(); }
         updateSwipeWrapperHeight();
     }
-
     (function bindSwipeGesture() {
-        const wrapper = document.getElementById('swipe-wrapper');
-        const container = document.getElementById('swipe-container');
+        const wrapper = document.getElementById('swipe-wrapper'); const container = document.getElementById('swipe-container');
         let startX = 0, startY = 0, deltaX = 0, isHorizontalSwipe = false, tracking = false;
-
-        function onStart(clientX, clientY) {
-            startX = clientX;
-            startY = clientY;
-            deltaX = 0;
-            isHorizontalSwipe = false;
-            tracking = true;
-            container.classList.add('dragging');
-        }
-
+        function onStart(clientX, clientY) { startX = clientX; startY = clientY; deltaX = 0; isHorizontalSwipe = false; tracking = true; container.classList.add('dragging'); }
         function onMove(clientX, clientY, e) {
-            if (!tracking) return;
-            const dx = clientX - startX;
-            const dy = clientY - startY;
-            if (!isHorizontalSwipe && Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy) * 1.2) {
-                isHorizontalSwipe = true;
-            }
-            if (!isHorizontalSwipe) return;
-            if (e && e.cancelable) e.preventDefault();
-
+            if (!tracking) return; const dx = clientX - startX; const dy = clientY - startY;
+            if (!isHorizontalSwipe && Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy) * 1.2) isHorizontalSwipe = true;
+            if (!isHorizontalSwipe) return; if (e && e.cancelable) e.preventDefault();
             const statsHidden = (yearStatsVisibility[selectedStatsYear] === false && !isAdminLoggedIn);
-            if ((activePaneIndex === 0 && dx > 0) || (activePaneIndex === 1 && dx < 0) || (activePaneIndex === 0 && statsHidden)) {
-                deltaX = dx * 0.25;
-            } else {
-                deltaX = dx;
-            }
-            const basePct = activePaneIndex === 0 ? 0 : -50;
-            const width = wrapper.clientWidth || 1;
+            deltaX = ((activePaneIndex === 0 && dx > 0) || (activePaneIndex === 1 && dx < 0) || (activePaneIndex === 0 && statsHidden)) ? dx * 0.25 : dx;
+            const basePct = activePaneIndex === 0 ? 0 : -50; const width = wrapper.clientWidth || 1;
             container.style.transform = `translateX(calc(${basePct}% + ${(deltaX / width) * 50}%))`;
         }
-
         function onEnd() {
-            if (!tracking) return;
-            tracking = false;
-            container.classList.remove('dragging');
+            if (!tracking) return; tracking = false; container.classList.remove('dragging');
             const threshold = (wrapper.clientWidth || 300) * 0.22;
-            if (isHorizontalSwipe && Math.abs(deltaX) > threshold) {
-                if (deltaX < 0 && activePaneIndex === 0) switchTab(1);
-                else if (deltaX > 0 && activePaneIndex === 1) switchTab(0);
-                else switchTab(activePaneIndex);
-            } else {
-                switchTab(activePaneIndex);
-            }
+            if (isHorizontalSwipe && Math.abs(deltaX) > threshold) { if (deltaX < 0 && activePaneIndex === 0) switchTab(1); else if (deltaX > 0 && activePaneIndex === 1) switchTab(0); else switchTab(activePaneIndex); }
+            else switchTab(activePaneIndex);
         }
-
-        wrapper.addEventListener('touchstart', e => {
-            if (e.touches.length !== 1) return;
-            onStart(e.touches[0].clientX, e.touches[0].clientY);
-        }, { passive: true });
-
-        wrapper.addEventListener('touchmove', e => {
-            if (e.touches.length !== 1) return;
-            onMove(e.touches[0].clientX, e.touches[0].clientY, e);
-        }, { passive: false });
-
-        wrapper.addEventListener('touchend', onEnd);
-        wrapper.addEventListener('touchcancel', onEnd);
-
+        wrapper.addEventListener('touchstart', e => { if (e.touches.length !== 1) return; onStart(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+        wrapper.addEventListener('touchmove', e => { if (e.touches.length !== 1) return; onMove(e.touches[0].clientX, e.touches[0].clientY, e); }, { passive: false });
+        wrapper.addEventListener('touchend', onEnd); wrapper.addEventListener('touchcancel', onEnd);
         let mouseDown = false;
-        wrapper.addEventListener('mousedown', e => {
-            if (e.button !== 0 || e.target.closest('button, input, select')) return;
-            mouseDown = true;
-            onStart(e.clientX, e.clientY);
-        });
-        window.addEventListener('mousemove', e => {
-            if (!mouseDown) return;
-            onMove(e.clientX, e.clientY, null);
-        });
-        window.addEventListener('mouseup', () => {
-            if (!mouseDown) return;
-            mouseDown = false;
-            onEnd();
-        });
+        wrapper.addEventListener('mousedown', e => { if (e.button !== 0 || e.target.closest('button, input, select')) return; mouseDown = true; onStart(e.clientX, e.clientY); });
+        window.addEventListener('mousemove', e => { if (!mouseDown) return; onMove(e.clientX, e.clientY, null); });
+        window.addEventListener('mouseup', () => { if (!mouseDown) return; mouseDown = false; onEnd(); });
     })();
 
-    async function postToAppsScript(payload) {
-        return fetch(GOOGLE_SCRIPT_URL, {
-            method: "POST",
-            mode: "no-cors",
-            headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify(payload)
-        });
-    }
-
+    async function postToAppsScript(payload) { return fetch(GOOGLE_SCRIPT_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload) }); }
     async function syncAdminStateToServer(action, payload = {}, pendingKey = "") {
-        if (!GOOGLE_SCRIPT_URL) return;
-        const ts = Date.now();
-        if (pendingKey) {
-            pendingAdminMap[pendingKey] = ts;
-            safeStorageSet('todal_pending_admin_v26', JSON.stringify(pendingAdminMap));
-        }
-        try {
-            await postToAppsScript({
-                action,
-                adminPassword,
-                ...payload
-            });
-            if (pendingKey && pendingAdminMap[pendingKey] === ts) {
-                delete pendingAdminMap[pendingKey];
-                safeStorageSet('todal_pending_admin_v26', JSON.stringify(pendingAdminMap));
-            }
-        } catch (e) {
-            console.warn("시트 저장 실패:", action, e);
-            showSaveToast("시트 전송 실패 (네트워크/배포 확인)");
-        }
+        if (!GOOGLE_SCRIPT_URL) return; const ts = Date.now();
+        if (pendingKey) { pendingAdminMap[pendingKey] = ts; safeStorageSet('todal_pending_admin_v26', JSON.stringify(pendingAdminMap)); }
+        try { await postToAppsScript({ action, adminPassword, ...payload }); if (pendingKey && pendingAdminMap[pendingKey] === ts) { delete pendingAdminMap[pendingKey]; safeStorageSet('todal_pending_admin_v26', JSON.stringify(pendingAdminMap)); } }
+        catch (e) { console.warn("시트 저장 실패:", action, e); showSaveToast("시트 전송 실패 (네트워크/배포 확인)"); }
     }
-
-    function onVenuePresetChange() {
-        const preset = document.getElementById('venue-preset-select').value;
-        const customInput = document.getElementById('venue-custom-input');
-        customInput.classList.toggle('hidden', preset !== 'custom');
-        if (preset !== 'custom') customInput.value = '';
-        updateSwipeWrapperHeight();
-    }
-
+    function onVenuePresetChange() { const preset = document.getElementById('venue-preset-select').value; const customInput = document.getElementById('venue-custom-input'); customInput.classList.toggle('hidden', preset !== 'custom'); if (preset !== 'custom') customInput.value = ''; updateSwipeWrapperHeight(); }
     function saveSaturdayVenue() {
         if (!isAdminLoggedIn) return alert("관리자 모드에서만 가능합니다.");
-        const dateKey = normalizeKoreanFullDate(document.getElementById('venue-date-select').value);
-        const preset = document.getElementById('venue-preset-select').value;
+        const dateKey = normalizeKoreanFullDate(document.getElementById('venue-date-select').value); const preset = document.getElementById('venue-preset-select').value;
         const venue = preset === 'custom' ? document.getElementById('venue-custom-input').value.trim() : preset;
-        if (!dateKey) return;
-        if (!venue) delete saturdayVenues[dateKey];
-        else saturdayVenues[dateKey] = venue;
-        safeStorageSet('todal_venues_v26', JSON.stringify(saturdayVenues));
-        showSaveToast("장소 저장 요청됨");
-        renderAdminVenueList();
-        renderSaturdayVerticalList();
-        syncAdminStateToServer("saveVenues", { venues: saturdayVenues }, "venues");
+        if (!dateKey) return; if (!venue) delete saturdayVenues[dateKey]; else saturdayVenues[dateKey] = venue;
+        safeStorageSet('todal_venues_v26', JSON.stringify(saturdayVenues)); showSaveToast("장소 저장 요청됨"); renderAdminVenueList(); renderSaturdayVerticalList(); syncAdminStateToServer("saveVenues", { venues: saturdayVenues }, "venues");
     }
-
-    function removeSaturdayVenue(dateKey) {
-        if (!isAdminLoggedIn) return;
-        delete saturdayVenues[normalizeKoreanFullDate(dateKey)];
-        safeStorageSet('todal_venues_v26', JSON.stringify(saturdayVenues));
-        showSaveToast("장소 삭제 요청됨");
-        renderAdminVenueList();
-        renderSaturdayVerticalList();
-        syncAdminStateToServer("saveVenues", { venues: saturdayVenues }, "venues");
-    }
-
+    function removeSaturdayVenue(dateKey) { if (!isAdminLoggedIn) return; delete saturdayVenues[normalizeKoreanFullDate(dateKey)]; safeStorageSet('todal_venues_v26', JSON.stringify(saturdayVenues)); showSaveToast("장소 삭제 요청됨"); renderAdminVenueList(); renderSaturdayVerticalList(); syncAdminStateToServer("saveVenues", { venues: saturdayVenues }, "venues"); }
     function renderAdminVenueList() {
-        const sel = document.getElementById('venue-date-select');
-        const list = document.getElementById('admin-venue-list');
+        const sel = document.getElementById('venue-date-select'); const list = document.getElementById('admin-venue-list');
         sel.innerHTML = allSaturdays.map(d => `<option value="${d}">${d.replace(/요일$/, '')}</option>`).join('');
         if (selectedDateStr && allSaturdays.includes(selectedDateStr)) sel.value = selectedDateStr;
-
         const entries = Object.entries(saturdayVenues);
-        list.innerHTML = entries.length
-            ? entries.map(([d, v]) => `
-                <div class="admin-member-row">
-                    <span>${d.replace(/요일$/, '')} → <b class="saturday-venue-text">${v}</b></span>
-                    <button type="button" onclick="removeSaturdayVenue('${d}')">삭제</button>
-                </div>
-            `).join('')
-            : `<div style="font-size:0.78rem; color:#94a3b8;">등록된 장소가 없습니다.</div>`;
+        list.innerHTML = entries.length ? entries.map(([d, v]) => `<div class="admin-member-row"><span>${d.replace(/요일$/, '')} → <b class="saturday-venue-text">${v}</b></span><button type="button" onclick="removeSaturdayVenue('${d}')">삭제</button></div>`).join('') : `<div style="font-size:0.78rem; color:#94a3b8;">등록된 장소가 없습니다.</div>`;
     }
-
     function initScheduleYearControls() {
-        const sel = document.getElementById('schedule-year-select');
-        const vis = document.getElementById('schedule-visibility-select');
-        if (!sel || !vis) return;
-        sel.innerHTML = [currentYear, nextYear].map(y => `<option value="${y}">${y}년 일정</option>`).join('');
-        sel.value = String(scheduleViewYear);
-        vis.value = isScheduleYearVisible(Number(sel.value)) ? 'show' : 'hide';
-        sel.onchange = () => {
-            vis.value = isScheduleYearVisible(Number(sel.value)) ? 'show' : 'hide';
-        };
+        const sel = document.getElementById('schedule-year-select'); const vis = document.getElementById('schedule-visibility-select');
+        if (!sel || !vis) return; sel.innerHTML = [currentYear, nextYear].map(y => `<option value="${y}">${y}년 일정</option>`).join('');
+        sel.value = String(scheduleViewYear); vis.value = isScheduleYearVisible(Number(sel.value)) ? 'show' : 'hide';
+        sel.onchange = () => { vis.value = isScheduleYearVisible(Number(sel.value)) ? 'show' : 'hide'; };
     }
-
     function saveScheduleYearVisibility() {
         if (!isAdminLoggedIn) return alert("관리자 모드에서만 가능합니다.");
-        const year = Number(document.getElementById('schedule-year-select').value);
-        const mode = document.getElementById('schedule-visibility-select').value;
-        scheduleYearVisibility[year] = mode === 'show';
-        safeStorageSet('todal_schedule_year_visibility_v26', JSON.stringify(scheduleYearVisibility));
-        showSaveToast(`${year}년 일정 설정 저장 요청됨`);
-        initScheduleYearButtons();
-        renderSaturdayVerticalList();
-        syncAdminStateToServer("saveScheduleYearVisibility", { scheduleYearVisibility }, "scheduleYearVisibility");
+        const year = Number(document.getElementById('schedule-year-select').value); const mode = document.getElementById('schedule-visibility-select').value;
+        scheduleYearVisibility[year] = mode === 'show'; safeStorageSet('todal_schedule_year_visibility_v26', JSON.stringify(scheduleYearVisibility));
+        showSaveToast(`${year}년 일정 설정 저장 요청됨`); initScheduleYearButtons(); renderSaturdayVerticalList(); syncAdminStateToServer("saveScheduleYearVisibility", { scheduleYearVisibility }, "scheduleYearVisibility");
     }
-
     function initYearStatsControls() {
-        const yearSel = document.getElementById('stats-year-select');
-        const visSel = document.getElementById('year-visibility-select');
+        const yearSel = document.getElementById('stats-year-select'); const visSel = document.getElementById('year-visibility-select');
         const years = new Set([currentYear, nextYear, 2026, 2027]);
-        globalLogs.forEach(l => {
-            const m = String(l.date || "").match(/(\d{4})년/);
-            if (m) years.add(Number(m[1]));
-        });
+        globalLogs.forEach(l => { const m = String(l.date || "").match(/(\d{4})년/); if (m) years.add(Number(m[1])); });
         const sorted = Array.from(years).sort((a, b) => b - a);
         yearSel.innerHTML = sorted.map(y => `<option value="${y}">${y}년 누적현황</option>`).join('');
-        yearSel.value = String(selectedStatsYear);
-        visSel.value = yearStatsVisibility[selectedStatsYear] === false ? 'hide' : 'show';
+        yearSel.value = String(selectedStatsYear); visSel.value = yearStatsVisibility[selectedStatsYear] === false ? 'hide' : 'show';
     }
-
-    function onStatsYearChange() {
-        selectedStatsYear = Number(document.getElementById('stats-year-select').value);
-        document.getElementById('year-visibility-select').value = yearStatsVisibility[selectedStatsYear] === false ? 'hide' : 'show';
-        initStatsYearButtons();
-        applyStatsTabVisibility();
-        renderStats();
-    }
-
+    function onStatsYearChange() { selectedStatsYear = Number(document.getElementById('stats-year-select').value); document.getElementById('year-visibility-select').value = yearStatsVisibility[selectedStatsYear] === false ? 'hide' : 'show'; initStatsYearButtons(); applyStatsTabVisibility(); renderStats(); }
     function saveYearStatsVisibility() {
         if (!isAdminLoggedIn) return alert("관리자 모드에서만 가능합니다.");
-        const year = Number(document.getElementById('stats-year-select').value);
-        const mode = document.getElementById('year-visibility-select').value;
-        yearStatsVisibility[year] = mode === 'show';
-        safeStorageSet('todal_stats_year_visibility_v26', JSON.stringify(yearStatsVisibility));
-        showSaveToast(`${year}년 누적현황 설정 저장 요청됨`);
-        initStatsYearButtons();
-        applyStatsTabVisibility();
-        renderStats();
-        syncAdminStateToServer("saveYearVisibility", { yearStatsVisibility }, "yearStatsVisibility");
+        const year = Number(document.getElementById('stats-year-select').value); const mode = document.getElementById('year-visibility-select').value;
+        yearStatsVisibility[year] = mode === 'show'; safeStorageSet('todal_stats_year_visibility_v26', JSON.stringify(yearStatsVisibility));
+        showSaveToast(`${year}년 누적현황 설정 저장 요청됨`); initStatsYearButtons(); applyStatsTabVisibility(); renderStats(); syncAdminStateToServer("saveYearVisibility", { yearStatsVisibility }, "yearStatsVisibility");
     }
-
-    function resetEventForm() {
-        editingEventKey = "";
-        document.getElementById('event-title-input').value = '';
-        document.getElementById('event-save-btn').textContent = '행사 등록';
-        document.getElementById('event-save-btn').style.background = '#d97706';
-        document.getElementById('event-cancel-btn').classList.add('hidden');
-    }
-
+    function resetEventForm() { editingEventKey = ""; document.getElementById('event-title-input').value = ''; document.getElementById('event-save-btn').textContent = '행사 등록'; document.getElementById('event-save-btn').style.background = '#d97706'; document.getElementById('event-cancel-btn').classList.add('hidden'); }
     function editDateEvent(dKey) {
         if (!isAdminLoggedIn) return alert("관리자 모드에서만 가능합니다.");
-        const normalizedKey = normalizeKoreanFullDate(dKey);
-        const currentTitle = getEventForDate(normalizedKey);
-
-        editingEventKey = normalizedKey;
-        const sel = document.getElementById('event-date-select');
-        if (Array.from(sel.options).some(opt => opt.value === normalizedKey)) {
-            sel.value = normalizedKey;
-        }
-        const input = document.getElementById('event-title-input');
-        input.value = currentTitle;
-        input.focus();
-
-        const saveBtn = document.getElementById('event-save-btn');
-        saveBtn.textContent = '수정 반영';
-        saveBtn.style.background = '#0284c7';
-        document.getElementById('event-cancel-btn').classList.remove('hidden');
-        updateSwipeWrapperHeight();
+        const normalizedKey = normalizeKoreanFullDate(dKey); editingEventKey = normalizedKey;
+        const sel = document.getElementById('event-date-select'); if (Array.from(sel.options).some(opt => opt.value === normalizedKey)) sel.value = normalizedKey;
+        const input = document.getElementById('event-title-input'); input.value = getEventForDate(normalizedKey); input.focus();
+        const saveBtn = document.getElementById('event-save-btn'); saveBtn.textContent = '수정 반영'; saveBtn.style.background = '#0284c7';
+        document.getElementById('event-cancel-btn').classList.remove('hidden'); updateSwipeWrapperHeight();
     }
-
-    function cancelEventEdit() {
-        resetEventForm();
-        updateSwipeWrapperHeight();
-    }
-
+    function cancelEventEdit() { resetEventForm(); updateSwipeWrapperHeight(); }
     function saveDateEvent() {
         if (!isAdminLoggedIn) return alert("관리자 모드에서만 가능합니다.");
-        const selectedKey = normalizeKoreanFullDate(document.getElementById('event-date-select').value);
-        const title = document.getElementById('event-title-input').value.trim();
+        const selectedKey = normalizeKoreanFullDate(document.getElementById('event-date-select').value); const title = document.getElementById('event-title-input').value.trim();
         if (!selectedKey) return;
-
-        if (!title) {
-            delete dateEvents[selectedKey];
-            if (editingEventKey && editingEventKey !== selectedKey) delete dateEvents[editingEventKey];
-        } else {
-            if (editingEventKey && editingEventKey !== selectedKey) {
-                delete dateEvents[editingEventKey];
-            }
-            dateEvents[selectedKey] = title;
-        }
-
-        safeStorageSet('todal_events_v26', JSON.stringify(dateEvents));
-        showSaveToast("행사 설정 저장 요청됨");
-        resetEventForm();
-        renderAdminEventList();
-        renderSaturdayVerticalList();
-        syncAdminStateToServer("saveEvents", { events: dateEvents }, "events");
+        if (!title) { delete dateEvents[selectedKey]; if (editingEventKey && editingEventKey !== selectedKey) delete dateEvents[editingEventKey]; }
+        else { if (editingEventKey && editingEventKey !== selectedKey) delete dateEvents[editingEventKey]; dateEvents[selectedKey] = title; }
+        safeStorageSet('todal_events_v26', JSON.stringify(dateEvents)); showSaveToast("행사 설정 저장 요청됨"); resetEventForm(); renderAdminEventList(); renderSaturdayVerticalList(); syncAdminStateToServer("saveEvents", { events: dateEvents }, "events");
     }
-
-    function removeDateEvent(dKey) {
-        if (!isAdminLoggedIn) return;
-        const normalizedKey = normalizeKoreanFullDate(dKey);
-        delete dateEvents[normalizedKey];
-        if (editingEventKey === normalizedKey) resetEventForm();
-        safeStorageSet('todal_events_v26', JSON.stringify(dateEvents));
-        showSaveToast("행사 삭제 요청됨");
-        renderAdminEventList();
-        renderSaturdayVerticalList();
-        syncAdminStateToServer("saveEvents", { events: dateEvents }, "events");
-    }
-
+    function removeDateEvent(dKey) { if (!isAdminLoggedIn) return; const normalizedKey = normalizeKoreanFullDate(dKey); delete dateEvents[normalizedKey]; if (editingEventKey === normalizedKey) resetEventForm(); safeStorageSet('todal_events_v26', JSON.stringify(dateEvents)); showSaveToast("행사 삭제 요청됨"); renderAdminEventList(); renderSaturdayVerticalList(); syncAdminStateToServer("saveEvents", { events: dateEvents }, "events"); }
     function renderAdminEventList() {
-        const sel = document.getElementById('event-date-select');
-        const list = document.getElementById('admin-event-list');
-        const prevVal = sel.value;
+        const sel = document.getElementById('event-date-select'); const list = document.getElementById('admin-event-list'); const prevVal = sel.value;
         sel.innerHTML = allSaturdays.map(d => `<option value="${d}">${d.replace(/요일$/, '')}</option>`).join('');
         if (prevVal && allSaturdays.includes(prevVal)) sel.value = prevVal;
-
         const entries = Object.entries(dateEvents);
-        list.innerHTML = entries.length
-            ? entries.map(([d, t]) => `
-                <div class="admin-member-row">
-                    <span>${d.replace(/요일$/, '')} → <b>${t}</b></span>
-                    <div class="admin-row-actions">
-                        <button type="button" class="admin-edit-btn" onclick="editDateEvent('${d}')">수정</button>
-                        <button type="button" onclick="removeDateEvent('${d}')">삭제</button>
-                    </div>
-                </div>
-            `).join('')
-            : `<div style="font-size:0.78rem; color:#94a3b8;">등록된 행사가 없습니다.</div>`;
+        list.innerHTML = entries.length ? entries.map(([d, t]) => `<div class="admin-member-row"><span>${d.replace(/요일$/, '')} → <b>${t}</b></span><div class="admin-row-actions"><button type="button" class="admin-edit-btn" onclick="editDateEvent('${d}')">수정</button><button type="button" onclick="removeDateEvent('${d}')">삭제</button></div></div>`).join('') : `<div style="font-size:0.78rem; color:#94a3b8;">등록된 행사가 없습니다.</div>`;
     }
-
-    function changePassword() {
-        if (!isAdminLoggedIn) return alert("관리자 모드에서만 가능합니다.");
-        const nextPwd = document.getElementById('new-admin-password').value.trim();
-        if (!nextPwd) return alert("새 비밀번호를 입력하세요.");
-        const prevPwd = adminPassword;
-        adminPassword = nextPwd;
-        safeStorageSet('todal_admin_pwd', nextPwd);
-        document.getElementById('new-admin-password').value = '';
-        showSaveToast("비밀번호 변경 요청됨");
-        alert("비밀번호가 변경되었습니다.");
-        syncAdminStateToServer("savePassword", { adminPassword: prevPwd, password: nextPwd }, "password");
-    }
-
-    function addMember() {
-        if (!isAdminLoggedIn) return alert("관리자 모드에서만 가능합니다.");
-        const name = document.getElementById('new-member-name').value.trim();
-        if (!name) return;
-        if (globalMembers.some(m => m.name === name)) return alert("이미 등록된 회원입니다.");
-        globalMembers.push({ name });
-        sortMembers();
-        safeStorageSet('todal_members_v26', JSON.stringify(globalMembers));
-        document.getElementById('new-member-name').value = '';
-        showSaveToast(`${name} 회원 추가 요청됨`);
-        renderAdminMemberList();
-        renderSaturdayVerticalList();
-        syncAdminStateToServer("saveMembers", { members: globalMembers }, "members");
-    }
-
-    function removeMember(name) {
-        if (!isAdminLoggedIn) return;
-        if (!confirm(`${name} 회원을 삭제할까요?`)) return;
-        globalMembers = globalMembers.filter(m => m.name !== name);
-        safeStorageSet('todal_members_v26', JSON.stringify(globalMembers));
-        showSaveToast(`${name} 회원 삭제 요청됨`);
-        renderAdminMemberList();
-        renderSaturdayVerticalList();
-        syncAdminStateToServer("saveMembers", { members: globalMembers }, "members");
-    }
-
-    function renderAdminMemberList() {
-        const list = document.getElementById('admin-member-list');
-        sortMembers();
-        list.innerHTML = globalMembers.map(m => `
-            <div class="admin-member-row">
-                <span>${m.name}</span>
-                <button type="button" onclick="removeMember('${m.name}')">삭제</button>
-            </div>
-        `).join('');
-    }
+    function changePassword() { if (!isAdminLoggedIn) return alert("관리자 모드에서만 가능합니다."); const nextPwd = document.getElementById('new-admin-password').value.trim(); if (!nextPwd) return alert("새 비밀번호를 입력하세요."); const prevPwd = adminPassword; adminPassword = nextPwd; safeStorageSet('todal_admin_pwd', nextPwd); document.getElementById('new-admin-password').value = ''; showSaveToast("비밀번호 변경 요청됨"); alert("비밀번호가 변경되었습니다."); syncAdminStateToServer("savePassword", { adminPassword: prevPwd, password: nextPwd }, "password"); }
+    function addMember() { if (!isAdminLoggedIn) return alert("관리자 모드에서만 가능합니다."); const name = document.getElementById('new-member-name').value.trim(); if (!name) return; if (globalMembers.some(m => m.name === name)) return alert("이미 등록된 회원입니다."); globalMembers.push({ name }); sortMembers(); safeStorageSet('todal_members_v26', JSON.stringify(globalMembers)); document.getElementById('new-member-name').value = ''; showSaveToast(`${name} 회원 추가 요청됨`); renderAdminMemberList(); renderSaturdayVerticalList(); syncAdminStateToServer("saveMembers", { members: globalMembers }, "members"); }
+    function removeMember(name) { if (!isAdminLoggedIn) return; if (!confirm(`${name} 회원을 삭제할까요?`)) return; globalMembers = globalMembers.filter(m => m.name !== name); safeStorageSet('todal_members_v26', JSON.stringify(globalMembers)); showSaveToast(`${name} 회원 삭제 요청됨`); renderAdminMemberList(); renderSaturdayVerticalList(); syncAdminStateToServer("saveMembers", { members: globalMembers }, "members"); }
+    function renderAdminMemberList() { const list = document.getElementById('admin-member-list'); sortMembers(); list.innerHTML = globalMembers.map(m => `<div class="admin-member-row"><span>${m.name}</span><button type="button" onclick="removeMember('${m.name}')">삭제</button></div>`).join(''); }
 
     const adminPanelEl = document.getElementById('admin-panel');
     adminPanelEl.addEventListener('toggle', updateSwipeWrapperHeight, true);
-
     document.getElementById('admin-open-btn').addEventListener('click', () => {
         if (!isAdminLoggedIn) {
-            const input = prompt("관리자 비밀번호를 입력하세요:");
-            if (input === null) return;
+            const input = prompt("관리자 비밀번호를 입력하세요:"); if (input === null) return;
             if (input !== adminPassword) return alert("비밀번호가 일치하지 않습니다.");
-            isAdminLoggedIn = true;
-            sessionStorage.setItem('todal_admin_logged_in', 'true');
-            syncAdminUIState();
-            adminPanelEl.classList.remove('hidden');
-        } else {
-            adminPanelEl.classList.toggle('hidden');
-        }
-        if (!adminPanelEl.classList.contains('hidden')) {
-            renderAdminVenueList();
-            initScheduleYearControls();
-            initYearStatsControls();
-            renderAdminEventList();
-            renderAdminMemberList();
-        }
+            isAdminLoggedIn = true; sessionStorage.setItem('todal_admin_logged_in', 'true');
+            syncAdminUIState(); adminPanelEl.classList.remove('hidden');
+        } else adminPanelEl.classList.toggle('hidden');
+        if (!adminPanelEl.classList.contains('hidden')) { renderAdminVenueList(); initScheduleYearControls(); initYearStatsControls(); renderAdminEventList(); renderAdminMemberList(); }
         updateSwipeWrapperHeight();
     });
 
     function mergeLogsWithPending(serverLogs) {
         const merged = new Map();
-        normalizeLogsList(serverLogs).forEach(l => {
-            merged.set(l.date + "_" + l.name, l);
-        });
+        normalizeLogsList(serverLogs).forEach(l => merged.set(l.date + "_" + l.name, l));
         Object.entries(pendingLogMap || {}).forEach(([key, p]) => {
             if (!p || typeof p !== "object") return;
-            const normalizedDate = normalizeKoreanFullDate(p.date);
-            const name = String(p.name || "").trim();
-            const score = Number(p.score);
+            const normalizedDate = normalizeKoreanFullDate(p.date); const name = String(p.name || "").trim(); const score = Number(p.score);
             if (!normalizedDate || !name) return;
-            if ([10, 5, 99].includes(score)) {
-                merged.set(normalizedDate + "_" + name, {
-                    name,
-                    date: normalizedDate,
-                    score,
-                    month: Number(p.month) || 0
-                });
-            } else {
-                merged.delete(normalizedDate + "_" + name);
-            }
+            if ([10, 5, 99].includes(score)) merged.set(normalizedDate + "_" + name, { name, date: normalizedDate, score, month: Number(p.month) || 0 });
+            else merged.delete(normalizedDate + "_" + name);
         });
         return Array.from(merged.values());
     }
-
     async function loadServerData() {
         if (!GOOGLE_SCRIPT_URL) return;
         try {
-            const res = await fetch(GOOGLE_SCRIPT_URL, { cache: "no-store" });
-            const data = await res.json();
-
-            if (Array.isArray(data.logs) && data.logs.length > 0) {
-                globalLogs = mergeLogsWithPending(data.logs);
-                safeStorageSet('todal_logs_v26', JSON.stringify(globalLogs));
-            }
-            if (!pendingAdminMap.members && Array.isArray(data.members) && data.members.length > 0) {
-                globalMembers = data.members.map(m => typeof m === "string" ? { name: m } : m);
-                sortMembers();
-                safeStorageSet('todal_members_v26', JSON.stringify(globalMembers));
-            }
-            if (!pendingAdminMap.venues && data.venues && typeof data.venues === "object") {
-                saturdayVenues = data.venues;
-                safeStorageSet('todal_venues_v26', JSON.stringify(saturdayVenues));
-            }
-            if (!pendingAdminMap.events && data.events && typeof data.events === "object") {
-                dateEvents = data.events;
-                safeStorageSet('todal_events_v26', JSON.stringify(dateEvents));
-            }
-            if (!pendingAdminMap.scheduleYearVisibility && data.scheduleYearVisibility && typeof data.scheduleYearVisibility === "object") {
-                scheduleYearVisibility = data.scheduleYearVisibility;
-                safeStorageSet('todal_schedule_year_visibility_v26', JSON.stringify(scheduleYearVisibility));
-            }
-            if (!pendingAdminMap.yearStatsVisibility && data.yearStatsVisibility && typeof data.yearStatsVisibility === "object") {
-                yearStatsVisibility = data.yearStatsVisibility;
-                safeStorageSet('todal_stats_year_visibility_v26', JSON.stringify(yearStatsVisibility));
-            }
-            if (!pendingAdminMap.password && typeof data.adminPassword === "string" && data.adminPassword.trim()) {
-                adminPassword = data.adminPassword.trim();
-                safeStorageSet('todal_admin_pwd', adminPassword);
-            }
-        } catch (e) {
-            console.warn("서버 데이터 로드 실패:", e);
-        }
-
-        initScheduleYearButtons();
-        initStatsYearButtons();
-        initCheckinMonthButtons();
-        initScheduleYearControls();
-        initYearStatsControls();
-        applyStatsTabVisibility();
-        renderSaturdayVerticalList();
-        renderStats();
-        if (!adminPanelEl.classList.contains('hidden')) {
-            renderAdminVenueList();
-            renderAdminEventList();
-            renderAdminMemberList();
-        }
+            const res = await fetch(GOOGLE_SCRIPT_URL, { cache: "no-store" }); const data = await res.json();
+            if (Array.isArray(data.logs) && data.logs.length > 0) { globalLogs = mergeLogsWithPending(data.logs); safeStorageSet('todal_logs_v26', JSON.stringify(globalLogs)); }
+            if (!pendingAdminMap.members && Array.isArray(data.members) && data.members.length > 0) { globalMembers = data.members.map(m => typeof m === "string" ? { name: m } : m); sortMembers(); safeStorageSet('todal_members_v26', JSON.stringify(globalMembers)); }
+            if (!pendingAdminMap.venues && data.venues && typeof data.venues === "object") { saturdayVenues = data.venues; safeStorageSet('todal_venues_v26', JSON.stringify(saturdayVenues)); }
+            if (!pendingAdminMap.events && data.events && typeof data.events === "object") { dateEvents = data.events; safeStorageSet('todal_events_v26', JSON.stringify(dateEvents)); }
+            if (!pendingAdminMap.scheduleYearVisibility && data.scheduleYearVisibility && typeof data.scheduleYearVisibility === "object") { scheduleYearVisibility = data.scheduleYearVisibility; safeStorageSet('todal_schedule_year_visibility_v26', JSON.stringify(scheduleYearVisibility)); }
+            if (!pendingAdminMap.yearStatsVisibility && data.yearStatsVisibility && typeof data.yearStatsVisibility === "object") { yearStatsVisibility = data.yearStatsVisibility; safeStorageSet('todal_stats_year_visibility_v26', JSON.stringify(yearStatsVisibility)); }
+            if (!pendingAdminMap.password && typeof data.adminPassword === "string" && data.adminPassword.trim()) { adminPassword = data.adminPassword.trim(); safeStorageSet('todal_admin_pwd', adminPassword); }
+        } catch (e) { console.warn("서버 데이터 로드 실패:", e); }
+        initScheduleYearButtons(); initStatsYearButtons(); initCheckinMonthButtons(); initScheduleYearControls(); initYearStatsControls(); applyStatsTabVisibility(); renderSaturdayVerticalList(); renderStats();
+        if (!adminPanelEl.classList.contains('hidden')) { renderAdminVenueList(); renderAdminEventList(); renderAdminMemberList(); }
     }
+    window.addEventListener('beforeunload', e => { if (getPendingLogCount() > 0) { e.preventDefault(); e.returnValue = ''; } });
 
-    window.addEventListener('beforeunload', e => {
-        if (getPendingLogCount() > 0) {
-            e.preventDefault();
-            e.returnValue = '';
-        }
-    });
-
-    sortMembers();
-    initScheduleYearButtons();
-    initStatsYearButtons();
-    initCheckinMonthButtons();
-    initStatsMonthButtons();
-    syncAdminUIState();
-    loadServerData();
+    sortMembers(); initScheduleYearButtons(); initStatsYearButtons(); initCheckinMonthButtons(); initStatsMonthButtons(); syncAdminUIState(); loadServerData();
 </script>
 </body>
 </html>
+```[cite: 5, 6, 7]
