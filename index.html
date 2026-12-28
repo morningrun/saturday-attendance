@@ -119,11 +119,13 @@
 
         .excel-sheet-wrap {
             width: 100%;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            overscroll-behavior-x: contain;
             border: 1.5px solid #94a3b8;
             border-radius: 8px;
             background: #ffffff;
             box-sizing: border-box;
-            overflow: hidden;
         }
         .stats-excel-table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 0.76rem; color: var(--text-main); }
         .stats-excel-table thead th { background: #1e293b; color: #ffffff; font-weight: 800; padding: 7px 3px; border: 1px solid #334155; text-align: center; white-space: nowrap; }
@@ -261,9 +263,6 @@
     let selectedWeekendKey = "";
     let activePaneIndex = 0;
 
-    const allMonths = ["1월","2월","3월","4월","5월","6월","7월","8월","9월","10월","11월","12월"];
-    const statMonths = ["전체", ...allMonths];
-
     function sortMembers() {
         globalMembers.sort((a, b) => String(a.name).localeCompare(String(b.name), 'ko'));
     }
@@ -373,16 +372,10 @@
         updateSwipeWrapperHeight();
     }
 
-    function selectStatsMonth(m) {
-        statsSelectedMonth = m;
-        initMonthButtons('stats-month-buttons', statMonths, statsSelectedMonth, selectStatsMonth);
-        renderStats();
-    }
-
     function renderStats() {
         const listEl = document.getElementById('stats-list');
         document.getElementById('current-year-text').innerText = selectedStatsYear;
-        document.getElementById('stats-current-date-text').innerText = `[ ${selectedStatsYear}년 ${statsSelectedMonth} 순위 ]`;
+        document.getElementById('stats-current-date-text').innerText = `[ ${selectedStatsYear}년 ${statsSelectedMonth} 누적현황 ]`;
 
         const ruleHtml = `
             <div class="score-rule-box">
@@ -394,6 +387,7 @@
 
         const yearLogs = globalLogs.filter(l => String(l.weekendKey || '').startsWith(selectedStatsYear + '-'));
         const statMap = new Map();
+
         globalMembers.forEach(m => {
             statMap.set(m.name, { name: m.name, sat: 0, sun: 0, evt: 0, pts: 0 });
         });
@@ -430,7 +424,7 @@
                 </div>
             `;
         } else {
-            tableHtml = `<div class="excel-sheet-wrap" style="padding:14px;text-align:center;color:#64748b;font-weight:700;">${statsSelectedMonth} 기록이 없습니다.</div>`;
+            tableHtml = `<div class="excel-sheet-wrap" style="padding:14px;text-align:center;color:#64748b;font-weight:700;">기록이 없습니다.</div>`;
         }
 
         listEl.innerHTML = ruleHtml + tableHtml;
@@ -499,6 +493,7 @@
         const container = document.getElementById('swipe-container');
         let startX = 0, startY = 0, deltaX = 0, isHorizontal = false, tracking = false;
         wrapper.addEventListener('touchstart', e => {
+            if (e.target.closest('.excel-sheet-wrap')) return;
             if (e.touches.length !== 1) return;
             startX = e.touches[0].clientX; startY = e.touches[0].clientY;
             deltaX = 0; isHorizontal = false; tracking = true;
@@ -527,29 +522,31 @@
         });
     })();
 
-    function selectCheckinYear(yr) {
-        scheduleViewYear = yr;
-        safeStorageSet('weekend_schedule_year', String(yr));
-        initYearButtons('checkin-year-buttons', scheduleViewYear, selectCheckinYear);
-        renderWeekendList();
-    }
-    function selectCheckinMonth(m) {
-        checkinSelectedMonth = m;
-        safeStorageSet('weekend_selected_month', m);
-        initMonthButtons('checkin-month-buttons', allMonths, checkinSelectedMonth, selectCheckinMonth);
-        renderWeekendList();
-    }
-    function selectStatsYear(yr) {
-        selectedStatsYear = yr;
-        initYearButtons('stats-year-buttons', selectedStatsYear, selectStatsYear);
-        renderStats();
-    }
+    const allMonths = ["1월","2월","3월","4월","5월","6월","7월","8월","9월","10월","11월","12월"];
+    const statMonths = ["전체", ...allMonths];
 
     sortMembers();
-    initYearButtons('checkin-year-buttons', scheduleViewYear, selectCheckinYear);
-    initYearButtons('stats-year-buttons', selectedStatsYear, selectStatsYear);
-    initMonthButtons('checkin-month-buttons', allMonths, checkinSelectedMonth, selectCheckinMonth);
-    initMonthButtons('stats-month-buttons', statMonths, statsSelectedMonth, selectStatsMonth);
+    initYearButtons('checkin-year-buttons', scheduleViewYear, yr => {
+        scheduleViewYear = yr;
+        safeStorageSet('weekend_schedule_year', String(yr));
+        initYearButtons('checkin-year-buttons', scheduleViewYear, arguments.callee);
+        renderWeekendList();
+    });
+    initYearButtons('stats-year-buttons', selectedStatsYear, yr => {
+        selectedStatsYear = yr;
+        renderStats();
+    });
+    initMonthButtons('checkin-month-buttons', allMonths, checkinSelectedMonth, m => {
+        checkinSelectedMonth = m;
+        safeStorageSet('weekend_selected_month', m);
+        initMonthButtons('checkin-month-buttons', allMonths, checkinSelectedMonth, arguments.callee);
+        renderWeekendList();
+    });
+    initMonthButtons('stats-month-buttons', statMonths, statsSelectedMonth, m => {
+        statsSelectedMonth = m;
+        initMonthButtons('stats-month-buttons', statMonths, statsSelectedMonth, arguments.callee);
+        renderStats();
+    });
 
     renderWeekendList();
     renderStats();
