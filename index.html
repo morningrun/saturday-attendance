@@ -3,17 +3,17 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>복사골마라톤클럽 토달 출석부</title>
+    <title>토달 출석부</title>
 
-    <link rel="apple-touch-icon" href="total_weekend_og.png">
-    <link rel="icon" sizes="192x192" href="total_weekend_og.png">
-    <link rel="icon" href="total_weekend_og.png" type="image/png">
+    <link rel="apple-touch-icon" href="todal_attendance_og.jpg">
+    <link rel="icon" sizes="192x192" href="todal_attendance_og.jpg">
+    <link rel="icon" href="todal_attendance_og.jpg" type="image/jpeg">
 
     <meta property="og:type" content="website">
-    <meta property="og:title" content="복사골마라톤클럽 토달 출석부">
-    <meta property="og:description" content="토·일 달리기 모임 출석 및 누적현황 관리 시스템">
-    <meta property="og:image" content="https://morningrun.github.io/boksakol_weekend/total_weekend_og.png">
-    <meta property="og:url" content="https://morningrun.github.io/boksakol_weekend/">
+    <meta property="og:title" content="토달 출석부">
+    <meta property="og:description" content="토요일 달리기 모임 출석 및 누적현황 관리 시스템">
+    <meta property="og:image" content="https://morningrun.github.io/saturday-attendance/todal_attendance_og.jpg">
+    <meta property="og:url" content="https://morningrun.github.io/saturday-attendance/">
 
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -37,33 +37,23 @@
         }
 
         html { width: 100%; box-sizing: border-box; }
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            background: var(--bg-color);
-            margin: 0;
-            padding: 6px;
-            color: var(--text-main);
-            -webkit-tap-highlight-color: transparent;
-            overflow-x: hidden;
-            -webkit-font-smoothing: antialiased;
-        }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg-color); margin: 0; padding: 6px; color: var(--text-main); -webkit-tap-highlight-color: transparent; overflow-x: hidden; -webkit-font-smoothing: antialiased; }
 
-        .container {
-            max-width: 600px;
-            width: 100%;
-            box-sizing: border-box;
-            margin: 0 auto;
-            background: var(--card-bg);
-            padding: 10px;
-            border-radius: 12px;
-            box-shadow: 0 4px 20px rgba(15, 23, 42, 0.08);
-        }
+        .container { max-width: 600px; width: 100%; box-sizing: border-box; margin: 0 auto; background: var(--card-bg); padding: 10px; border-radius: 12px; box-shadow: 0 4px 20px rgba(15, 23, 42, 0.08); }
 
         .main-title-box { text-align: center; margin: 6px 0 10px 0; display: flex; flex-direction: column; align-items: center; gap: 6px; }
-        .main-title { font-size: 1.42rem; font-weight: 800; color: var(--primary); letter-spacing: -0.5px; }
+        .main-title { font-size: 1.45rem; font-weight: 800; color: var(--primary); letter-spacing: -0.5px; }
 
-        .admin-status-bar { display: flex; justify-content: space-between; align-items: center; background: #eff6ff; border: 1.5px solid #93c5fd; color: #1e40af; padding: 6px 10px; border-radius: 8px; margin-bottom: 8px; font-size: 0.78rem; font-weight: 800; }
-        .admin-logout-btn { background: #1e40af; color: #ffffff; border: none; border-radius: 5px; padding: 4px 8px; font-size: 0.72rem; font-weight: 800; cursor: pointer; }
+        .admin-status-bar { display: flex; justify-content: space-between; align-items: center; background: #eff6ff; border: 1.5px solid #93c5fd; color: #1e40af; padding: 6px 10px; border-radius: 8px; margin-bottom: 8px; font-size: 0.78rem; font-weight: 800; gap: 8px; }
+        .admin-logout-btn { background: #1e40af; color: #ffffff; border: none; border-radius: 5px; padding: 4px 8px; font-size: 0.72rem; font-weight: 800; cursor: pointer; flex-shrink: 0; }
+
+        .save-action-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; background: #0f172a; color: #ffffff; padding: 8px 10px; border-radius: 8px; margin: 10px 0 8px 0; box-shadow: 0 3px 10px rgba(15, 23, 42, 0.16); }
+        .save-action-bar.sticky { position: sticky; top: 48px; z-index: 9; }
+        .save-status-text { font-size: 0.78rem; font-weight: 700; color: #86efac; line-height: 1.3; }
+        .save-status-text.dirty { color: #fde047; }
+        .save-logs-btn { background: var(--success); color: #ffffff; border: none; border-radius: 6px; padding: 8px 12px; font-size: 0.82rem; font-weight: 800; cursor: pointer; white-space: nowrap; flex-shrink: 0; }
+        .save-logs-btn:disabled { background: #64748b; opacity: 0.8; cursor: not-allowed; }
+        .save-logs-btn.full { width: 100%; padding: 11px; font-size: 0.92rem; margin-top: 8px; }
 
         .save-toast { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); background: rgba(15, 23, 42, 0.92); color: #ffffff; padding: 8px 14px; border-radius: 999px; font-size: 0.8rem; font-weight: 700; z-index: 999; box-shadow: 0 6px 18px rgba(0,0,0,0.22); opacity: 0; pointer-events: none; transition: opacity 0.2s ease; }
         .save-toast.show { opacity: 1; }
@@ -87,46 +77,72 @@
         .month-btn { padding: 5px 6.5px; font-size: 0.76rem; border: 1px solid var(--border); border-radius: 6px; background: #ffffff; cursor: pointer; font-weight: 700; color: var(--text-sub); }
         .month-btn.active { background: var(--accent); color: white; border-color: var(--accent); box-shadow: 0 2px 6px rgba(37,99,235,0.25); }
 
+        .search-box-container { margin-top: 8px; margin-bottom: 8px; width: 100%; box-sizing: border-box; padding: 0; }
+        .search-input { width: 100%; padding: 8px 10px; box-sizing: border-box; border: 1.5px solid var(--border); border-radius: 7px; font-size: 0.88rem; outline: none; transition: border-color 0.2s; background: #f8fafc; }
+        .search-input:focus { border-color: var(--accent); background: #ffffff; }
+
+        .event-banner { background: #fff7ed; border: 1.5px solid #fdba74; color: #9a3412; border-radius: 8px; padding: 10px; margin-bottom: 10px; font-size: 0.85rem; font-weight: 800; text-align: center; line-height: 1.4; }
+
         .stats-current-date-box { text-align: center; font-size: 0.9rem; font-weight: 800; color: var(--accent); margin-top: 6px; margin-bottom: 6px; letter-spacing: -0.3px; }
 
         .score-rule-box { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; font-size: 0.74rem; font-weight: 800; }
         .score-rule-badge { padding: 3px 8px; border-radius: 999px; border: 1px solid var(--border); background: #f8fafc; }
-        .score-rule-badge.sat { color: #059669; background: #f0fdf4; border-color: #bbf7d0; }
-        .score-rule-badge.sun { color: #0284c7; background: #f0f9ff; border-color: #bae6fd; }
-        .score-rule-badge.evt { color: #d97706; background: #fffbeb; border-color: #fde68a; }
+        .score-rule-badge.w { color: #059669; background: #f0fdf4; border-color: #bbf7d0; }
+        .score-rule-badge.a { color: #0284c7; background: #f0f9ff; border-color: #bae6fd; }
+        .score-rule-badge.c { color: #d97706; background: #fffbeb; border-color: #fde68a; }
 
-        .weekend-list-box { background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 8px; padding: 8px; margin-bottom: 8px; }
-        .weekend-list-title { font-size: 0.85rem; font-weight: 800; color: var(--primary); margin-bottom: 6px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-        .weekend-vertical-group { display: flex; flex-direction: column; gap: 5px; }
+        .saturday-list-box { background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 8px; padding: 8px; margin-bottom: 8px; }
+        .saturday-list-title { font-size: 0.85rem; font-weight: 800; color: var(--primary); margin-bottom: 6px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+        .saturday-vertical-group { display: flex; flex-direction: column; gap: 5px; }
 
-        .weekend-item-btn { padding: 8px 10px; min-height: 44px; background: #ffffff; border: 1px solid var(--border); border-radius: 7px; cursor: pointer; text-align: left; display: flex; flex-direction: column; justify-content: center; gap: 4px; transition: all 0.2s; box-sizing: border-box; }
-        .weekend-item-btn.active { background: #eff6ff; color: var(--accent); border: 2px solid var(--accent); }
-        .weekend-date-text { font-size: 0.85rem; font-weight: 800; color: var(--primary); line-height: 1.3; }
-        .weekend-item-btn.active .weekend-date-text { color: var(--accent); }
-        .weekend-stat-badge { font-size: 0.73rem; font-weight: 700; color: #475569; background: #f1f5f9; padding: 2px 6px; border-radius: 4px; display: inline-block; width: fit-content; }
-        .weekend-item-btn.active .weekend-stat-badge { background: #dbeafe; color: #1e40af; }
+        .saturday-item-btn { padding: 8px 10px; min-height: 44px; background: #ffffff; border: 1px solid var(--border); border-radius: 7px; cursor: pointer; text-align: left; display: flex; flex-direction: column; justify-content: center; gap: 4px; transition: all 0.2s; box-sizing: border-box; }
+        .saturday-item-btn.active { background: #eff6ff; color: var(--accent); border: 2px solid var(--accent); }
+        .saturday-item-btn.disabled { background: #f1f5f9; color: #94a3b8; border-color: var(--border); cursor: pointer; opacity: 0.88; }
+        .saturday-item-btn.event-locked { background: #fff7ed; border-color: #fdba74; color: #9a3412; }
 
-        .checkin-triple-container { display: flex; gap: 6px; margin-bottom: 10px; width: 100%; box-sizing: border-box; align-items: stretch; }
-        .checkin-column-box { flex: 1; border: 1.5px solid var(--border); border-radius: 8px; padding: 6px 4px; display: flex; flex-direction: column; min-width: 0; box-sizing: border-box; }
-        .col-sat { background-color: #f0fdf4; border-color: #bbf7d0; }
-        .col-sun { background-color: #f0f9ff; border-color: #bae6fd; }
-        .col-evt { background-color: #fffbeb; border-color: #fde68a; }
-        .checkin-column-title { font-size: 0.82rem; font-weight: 800; text-align: center; margin-bottom: 6px; padding-bottom: 4px; border-bottom: 1.5px solid rgba(0,0,0,0.06); white-space: nowrap; }
+        .saturday-date-text { font-size: 0.85rem; font-weight: 800; color: var(--primary); line-height: 1.3; white-space: pre-wrap; }
+        .saturday-item-btn.active .saturday-date-text { color: var(--accent); }
+        .saturday-item-btn.event-locked .saturday-date-text { color: #9a3412; }
+
+        .saturday-venue-text { color: #1d4ed8; font-weight: 900; }
+        .saturday-item-btn.active .saturday-venue-text { color: #0f766e; }
+        .saturday-item-btn.event-locked .saturday-venue-text { color: #b45309; }
+
+        .saturday-event-note { font-size: 0.82rem; font-weight: 800; color: #9a3412; line-height: 1.35; word-break: keep-all; overflow-wrap: break-word; }
+
+        .saturday-stat-badge { font-size: 0.73rem; font-weight: 700; color: #475569; background: #f1f5f9; padding: 2px 6px; border-radius: 4px; display: inline-block; width: fit-content; }
+        .saturday-item-btn.active .saturday-stat-badge { background: #dbeafe; color: #1e40af; }
+
+        .checkin-triple-container { display: flex; gap: 6px; margin-bottom: 10px; width: 100%; box-sizing: border-box; padding: 0; align-items: stretch; }
+        .checkin-column-box { flex: 1; border: 1.5px solid var(--border); border-radius: 8px; padding: 6px 4px; display: flex; flex-direction: column; min-width: 0; box-shadow: 0 1px 3px rgba(0,0,0,0.02); box-sizing: border-box; }
+
+        .col-workout { background-color: #f0fdf4; border-color: #bbf7d0; }
+        .col-attend { background-color: #f0f9ff; border-color: #bae6fd; }
+        .col-comp { background-color: #fffbeb; border-color: #fde68a; }
+
+        .checkin-column-title { font-size: 0.82rem; font-weight: 800; text-align: center; margin-bottom: 6px; padding-bottom: 4px; border-bottom: 1.5px solid rgba(0,0,0,0.06); white-space: nowrap; line-height: 1.2; }
         .checkin-column-sub { font-size: 0.68rem; font-weight: 700; opacity: 0.85; display: block; margin-top: 1px; }
+
         .checkin-column-names { display: flex; flex-direction: column; gap: 2px; font-size: 0.8rem; font-weight: 600; color: var(--text-main); text-align: left; padding: 0 2px; }
-        .checkin-name-item { padding: 3px 2px; border-radius: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; gap: 4px; }
+
+        .checkin-name-item { background: transparent; padding: 3px 2px; border-radius: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; gap: 4px; border: none; box-shadow: none; }
+        .checkin-name-item.admin-clickable { cursor: pointer; transition: background 0.15s; }
+        .checkin-name-item.admin-clickable:hover { background: rgba(0,0,0,0.05); color: var(--accent); }
         .checkin-item-num { color: #64748b; font-size: 0.72rem; font-weight: 700; min-width: 16px; text-align: right; flex-shrink: 0; }
 
-        .excel-sheet-wrap {
-            width: 100%;
-            overflow-x: auto;
-            -webkit-overflow-scrolling: touch;
-            overscroll-behavior-x: contain;
-            border: 1.5px solid #94a3b8;
-            border-radius: 8px;
-            background: #ffffff;
-            box-sizing: border-box;
-        }
+        .member-card { display: flex; align-items: center; justify-content: space-between; padding: 6px 8px; margin-bottom: 5px; background: var(--card-bg); border: 1.5px solid var(--border); border-radius: 7px; gap: 8px; box-shadow: 0 1px 2px rgba(0,0,0,0.02); width: 100%; box-sizing: border-box; }
+        .member-card.pending-change { border-color: #f59e0b; background: #fffbeb; }
+        .member-info { display: flex; align-items: center; gap: 6px; flex-shrink: 0; min-width: 95px; }
+        .member-name { font-weight: 700; font-size: 0.9rem; color: var(--primary); display: flex; align-items: center; gap: 4px; white-space: nowrap; }
+        .member-index { font-size: 0.72rem; color: #64748b; font-weight: 700; width: 20px; text-align: right; }
+
+        .btn-group { display: flex; gap: 3px; flex: 1; justify-content: flex-end; }
+        .btn-group button { flex: 1; padding: 6px 2px; font-size: 0.72rem; border: 1px solid var(--border); border-radius: 5px; cursor: pointer; font-weight: 700; background: #f8fafc; color: var(--text-sub); text-align: center; white-space: nowrap; }
+        .btn-group button:hover { background: #eff6ff; border-color: var(--accent); color: var(--accent); }
+        .btn-group button.active-score { background: var(--accent); color: #ffffff; border-color: var(--accent); }
+        .btn-group button.active-cancel { background: var(--danger); color: #ffffff; border-color: var(--danger); }
+
+        .excel-sheet-wrap { width: 100%; overflow-x: auto; border: 1.5px solid #94a3b8; border-radius: 8px; background: #ffffff; box-sizing: border-box; }
         .stats-excel-table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 0.76rem; color: var(--text-main); }
         .stats-excel-table thead th { background: #1e293b; color: #ffffff; font-weight: 800; padding: 7px 3px; border: 1px solid #334155; text-align: center; white-space: nowrap; }
         .stats-excel-table tbody td { padding: 6px 3px; border: 1px solid #cbd5e1; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 700; }
@@ -134,41 +150,51 @@
         .stats-excel-table tbody tr.top-1 { background: #fef9c3; }
 
         .col-rank { width: 15%; color: var(--accent); font-weight: 800; }
-        .col-name { width: 21%; color: var(--primary); font-weight: 800; }
-        .col-sat { width: 15%; color: #059669; }
-        .col-sun { width: 15%; color: #0284c7; }
-        .col-evt { width: 15%; color: #d97706; }
+        .col-name { width: 19%; color: var(--primary); font-weight: 800; }
+        .col-w { width: 17%; color: #059669; }
+        .col-a { width: 15%; color: #0284c7; }
+        .col-c { width: 15%; color: #d97706; }
         .col-pts { width: 19%; background: #eff6ff; color: #1d4ed8; font-weight: 900; }
         .stats-excel-table tbody tr.top-1 .col-pts { background: #fde047; color: #0f172a; }
 
         .admin-panel { background: var(--primary); color: white; padding: 12px; border-radius: 10px; margin-top: 12px; margin-bottom: 10px; }
         .admin-panel h3 { margin: 0 0 8px 0; font-size: 0.92rem; color: #38bdf8; }
+
+        .admin-section { background: #0f172a; border: 1px solid #334155; border-radius: 8px; margin-bottom: 8px; overflow: hidden; }
+        .admin-section summary { list-style: none; cursor: pointer; padding: 9px 11px; font-size: 0.86rem; font-weight: 800; color: #38bdf8; display: flex; justify-content: space-between; align-items: center; user-select: none; }
+        .admin-section summary::-webkit-details-marker { display: none; }
+        .admin-section summary::after { content: "▼"; font-size: 0.72rem; color: #94a3b8; transition: transform 0.2s; }
+        .admin-section[open] summary::after { transform: rotate(180deg); }
+        .admin-section-body { padding: 8px 10px 10px; border-top: 1px solid #1e293b; }
+        .admin-scroll-list { max-height: 165px; overflow-y: auto; padding-right: 2px; -webkit-overflow-scrolling: touch; }
+
         .admin-input-group { display: flex; gap: 6px; margin-bottom: 8px; flex-wrap: wrap; }
         .admin-input-group input, .admin-input-group select { flex: 1; min-width: 110px; padding: 8px 10px; border-radius: 6px; border: none; font-size: 0.85rem; outline: none; color: #0f172a; background: #ffffff; }
         .admin-input-group button { background: var(--accent); color: white; border: none; padding: 8px 12px; border-radius: 6px; font-weight: 800; cursor: pointer; white-space: nowrap; }
 
+        .admin-member-row { display: flex; justify-content: space-between; align-items: center; background: #1e293b; padding: 6px 10px; border-radius: 6px; margin-bottom: 5px; font-size: 0.82rem; border: 1px solid #334155; gap: 8px; }
+        .admin-member-row button { background: var(--danger); color: white; border: none; padding: 4px 8px; border-radius: 4px; cursor: pointer; font-size: 0.75rem; font-weight: 700; white-space: nowrap; }
+        .admin-row-actions { display: flex; gap: 4px; flex-shrink: 0; }
+        .admin-edit-btn { background: #0284c7 !important; color: #ffffff !important; }
+
         .footer-setting-box { display: flex; justify-content: flex-end; align-items: center; gap: 8px; margin-top: 12px; padding-top: 8px; border-top: 1.5px solid var(--border); }
         .footer-hint { font-size: 0.73rem; color: #64748b; font-weight: 600; }
         .admin-gear-icon-btn { background: #f8fafc; border: 1.5px solid var(--border); font-size: 0.85rem; cursor: pointer; padding: 5px 9px; color: var(--text-sub); border-radius: 7px; font-weight: 800; }
+        .admin-gear-icon-btn:hover { background: #f1f5f9; color: var(--accent); border-color: var(--accent); }
+
         .hidden { display: none !important; }
         .loading { text-align: center; color: var(--text-sub); padding: 20px; font-weight: 700; }
     </style>
 </head>
 <body>
+
 <div class="container">
-    <div style="text-align:center;margin-bottom:8px;">
-        <a href="https://morningrun.github.io/" aria-label="홈으로 이동" style="display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:999px;background:#ffffff;color:#0f172a;border:1px solid #cbd5e1;text-decoration:none;">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M3 10.5L12 3l9 7.5"></path>
-                <path d="M5 9.5V20h14V9.5"></path>
-            </svg>
-        </a>
+    <div class="main-title-box">
+        <div class="main-title">🏃‍♂️ 토달 출석부</div>
     </div>
 
-    <div class="main-title-box"><div class="main-title">🏃‍♂️ 복사골 토달 출석부</div></div>
-
     <div id="admin-status-bar" class="admin-status-bar hidden">
-        <span>🔐 관리자 모드 활성</span>
+        <span>🔐 관리자 모드 (출석체크·장소·연도설정 활성 · 시트 공용)</span>
         <button type="button" class="admin-logout-btn" onclick="logoutAdminMode()">로그아웃</button>
     </div>
 
@@ -182,10 +208,12 @@
             <div class="swipe-pane active-pane" id="pane-checkin">
                 <div class="year-switch-bar" id="checkin-year-buttons"></div>
                 <div class="month-filter" id="checkin-month-buttons"></div>
-                <div class="weekend-list-box">
-                    <div class="weekend-list-title" id="weekend-list-header">📅 2026년 12월 토달 출석현황</div>
-                    <div class="weekend-vertical-group" id="weekend-vertical-wrapper"></div>
+
+                <div class="saturday-list-box">
+                    <div class="saturday-list-title" id="saturday-list-header">📅 2026년 12월 토달 출석현황</div>
+                    <div class="saturday-vertical-group" id="saturday-vertical-wrapper"></div>
                 </div>
+
                 <div id="member-list" class="loading">데이터 로딩 중...</div>
             </div>
 
@@ -199,41 +227,111 @@
     </div>
 
     <div id="admin-panel" class="admin-panel hidden">
-        <h3>🔒 관리자 설정</h3>
-        <div class="admin-input-group">
-            <input type="password" id="new-admin-password" placeholder="새 관리자 비밀번호">
-            <button type="button" onclick="changePassword()" style="background:#059669;">비밀번호 변경</button>
-        </div>
-        <button type="button" onclick="hideAdminPanelOnly()" style="width:100%; margin-top:4px; background:#475569; color:white; border:none; padding:8px; border-radius:6px; cursor:pointer; font-weight:800;">설정창 접기</button>
+        <h3>🔒 관리자 설정 및 회원 관리</h3>
+
+        <details class="admin-section" open>
+            <summary>📍 토요일 운동 장소 지정 (한 달 전·내년 미리 입력 가능)</summary>
+            <div class="admin-section-body">
+                <div class="admin-input-group">
+                    <select id="venue-date-select"></select>
+                    <select id="venue-preset-select" onchange="onVenuePresetChange()">
+                        <option value="부천종합운동장">부천종합운동장</option>
+                        <option value="인천대공원">인천대공원</option>
+                        <option value="서운체육공원">서운체육공원</option>
+                        <option value="custom">직접 입력</option>
+                    </select>
+                    <input type="text" id="venue-custom-input" placeholder="기타 장소 입력" class="hidden">
+                    <button type="button" onclick="saveSaturdayVenue()" style="background:#0284c7;">장소 저장</button>
+                </div>
+                <div id="admin-venue-list" class="admin-scroll-list"></div>
+            </div>
+        </details>
+
+        <details class="admin-section">
+            <summary>🗓️ 연도별 일정(장소·행사) 표시/숨기기</summary>
+            <div class="admin-section-body">
+                <div class="admin-input-group" style="margin-bottom:0;">
+                    <select id="schedule-year-select"></select>
+                    <select id="schedule-visibility-select">
+                        <option value="show">보이기</option>
+                        <option value="hide">숨기기</option>
+                    </select>
+                    <button type="button" onclick="saveScheduleYearVisibility()" style="background:#0284c7;">일정 적용</button>
+                </div>
+            </div>
+        </details>
+
+        <details class="admin-section">
+            <summary>📊 연도별 누적현황 표시/숨기기</summary>
+            <div class="admin-section-body">
+                <div class="admin-input-group" style="margin-bottom:0;">
+                    <select id="stats-year-select" onchange="onStatsYearChange()"></select>
+                    <select id="year-visibility-select">
+                        <option value="show">보이기</option>
+                        <option value="hide">숨기기</option>
+                    </select>
+                    <button type="button" onclick="saveYearStatsVisibility()" style="background:#059669;">설정 적용</button>
+                </div>
+            </div>
+        </details>
+
+        <details class="admin-section" open>
+            <summary>📌 토요일 공식대회·행사 등록 (출석체크 제한)</summary>
+            <div class="admin-section-body">
+                <div class="admin-input-group">
+                    <select id="event-date-select"></select>
+                    <input type="text" id="event-title-input" placeholder="예: 1/4분기 공식대회, 야유회">
+                    <button type="button" id="event-save-btn" onclick="saveDateEvent()" style="background:#d97706;">행사 등록</button>
+                    <button type="button" id="event-cancel-btn" onclick="cancelEventEdit()" class="hidden" style="background:#64748b;">취소</button>
+                </div>
+                <div id="admin-event-list" class="admin-scroll-list"></div>
+            </div>
+        </details>
+
+        <details class="admin-section">
+            <summary>🔑 관리자 비밀번호 변경 (PC·휴대폰 공용)</summary>
+            <div class="admin-section-body">
+                <div class="admin-input-group" style="margin-bottom:0;">
+                    <input type="password" id="new-admin-password" placeholder="새 비밀번호 입력">
+                    <button type="button" onclick="changePassword()" style="background:#059669;">비밀번호 변경</button>
+                </div>
+            </div>
+        </details>
+
+        <details class="admin-section">
+            <summary>👥 회원 추가/삭제</summary>
+            <div class="admin-section-body">
+                <div class="admin-input-group">
+                    <input type="text" id="new-member-name" placeholder="추가할 회원 이름 입력">
+                    <button type="button" onclick="addMember()">회원 추가</button>
+                </div>
+                <div id="admin-member-list" class="admin-scroll-list"></div>
+            </div>
+        </details>
+
+        <button type="button" onclick="hideAdminPanelOnly()" style="width:100%; margin-top:6px; background:#475569; color:white; border:none; padding:8px; border-radius:6px; cursor:pointer; font-weight:800;">하단 설정창 접기 (출석체크는 유지)</button>
     </div>
 
     <div class="footer-setting-box">
-        <span class="footer-hint" id="footer-admin-hint">출석현황 조회 전용</span>
+        <span class="footer-hint" id="footer-admin-hint">출석체크는 관리자 모드에서 가능합니다</span>
         <button type="button" class="admin-gear-icon-btn" id="admin-open-btn" title="관리자 설정">⚙️ 관리자</button>
     </div>
 </div>
+
 <div id="save-toast" class="save-toast" role="status" aria-live="polite"></div>
 
 <script>
-    const GOOGLE_SCRIPT_URL = "";
+    const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycby-uAq8NHbM4WvpUrZbfcVnmcogvzG_Ewjkc8o3XgZOcQ71rjUMkxXtF08RtCiT4scrrQ/exec";
+
     const DEFAULT_MEMBERS = [
-        { name: "곽병우" }, { name: "권용문" }, { name: "김경기" }, { name: "김귀동" }, { name: "김기중" },
-        { name: "김덕원" }, { name: "김미향" }, { name: "김봉근" }, { name: "김영학" }, { name: "김윤찬" },
-        { name: "김은성" }, { name: "김장곤" }, { name: "김정구" }, { name: "김정균" }, { name: "김종수" },
-        { name: "김진철" }, { name: "김창선" }, { name: "김태수" }, { name: "김형섭" }, { name: "남중원" },
-        { name: "노진규" }, { name: "노현종" }, { name: "민병일" }, { name: "박광남" }, { name: "박정호" },
-        { name: "박정후" }, { name: "박지혜" }, { name: "박한라" }, { name: "방지원" }, { name: "방철규" },
-        { name: "변흥주" }, { name: "서문오룡" }, { name: "송영숙" }, { name: "송재동" }, { name: "심재현" },
-        { name: "윤명기" }, { name: "윤영종" }, { name: "은대영" }, { name: "이강훈" }, { name: "이구철" },
-        { name: "이달재" }, { name: "이도희" }, { name: "이동기" }, { name: "이동섭" }, { name: "이석형" },
-        { name: "이세형" }, { name: "이실권" }, { name: "이원우" }, { name: "이은순" }, { name: "이재응" },
-        { name: "이재학" }, { name: "이정숙" }, { name: "이종호" }, { name: "이주영" }, { name: "이청규" },
-        { name: "이학조" }, { name: "이해식" }, { name: "이현석" }, { name: "이현조" }, { name: "이호병" },
-        { name: "임윤석" }, { name: "임장수" }, { name: "장경문" }, { name: "정도영" }, { name: "정범희" },
-        { name: "정세원" }, { name: "정일흥" }, { name: "정하근" }, { name: "정현주" }, { name: "정호진" },
-        { name: "조성국" }, { name: "조재광" }, { name: "조한복" }, { name: "지덕수" }, { name: "진용남" },
-        { name: "최규식" }, { name: "최기석" }, { name: "최병일" }, { name: "최순규" }, { name: "최잔디" },
-        { name: "최정엽" }, { name: "필동만" }, { name: "황문섭" }, { name: "황연성" }
+        { name: "곽병우" }, { name: "김경기" }, { name: "김미향" }, { name: "김은성" },
+        { name: "김정구" }, { name: "김정균" }, { name: "김진철" }, { name: "김태수" },
+        { name: "노현종" }, { name: "박광남" }, { name: "박정후" }, { name: "박지혜" },
+        { name: "송영숙" }, { name: "은대영" }, { name: "이동기" }, { name: "이세형" },
+        { name: "이실권" }, { name: "이은순" }, { name: "이재응" }, { name: "이정숙" },
+        { name: "이종호" }, { name: "이학조" }, { name: "이해식" }, { name: "이호병" },
+        { name: "정세원" }, { name: "정하근" }, { name: "정현주" }, { name: "정호진" },
+        { name: "조성국" }, { name: "최순규" }, { name: "최잔디" }, { name: "황연성" }
     ];
 
     let toastTimer = null;
@@ -245,311 +343,489 @@
         clearTimeout(toastTimer);
         toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
     }
-    function safeStorageGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
-    function safeStorageSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
-    function safeJsonParse(raw, fb) { if (!raw) return fb; try { return JSON.parse(raw) ?? fb; } catch (e) { return fb; } }
 
-    const currentYear = new Date().getFullYear();
-    const nextYear = currentYear + 1;
-    let globalMembers = safeJsonParse(safeStorageGet('weekend_members_v26'), [...DEFAULT_MEMBERS]);
-    let globalLogs = safeJsonParse(safeStorageGet('weekend_logs_v26'), []);
-    let adminPassword = safeStorageGet('weekend_admin_pwd') || "1234";
-    let isAdminLoggedIn = sessionStorage.getItem('weekend_admin_logged_in') === 'true';
-
-    let scheduleViewYear = Number(safeStorageGet('weekend_schedule_year')) || currentYear;
-    let checkinSelectedMonth = safeStorageGet('weekend_selected_month') || (String(new Date().getMonth() + 1) + "월");
-    let statsSelectedMonth = "전체";
-    let selectedStatsYear = currentYear;
-    let selectedWeekendKey = "";
-    let activePaneIndex = 0;
-
-    function sortMembers() {
-        globalMembers.sort((a, b) => String(a.name).localeCompare(String(b.name), 'ko'));
+    function safeStorageGet(key) { try { return window.localStorage.getItem(key); } catch (e) { return null; } }
+    function safeStorageSet(key, val) {
+        try { window.localStorage.setItem(key, val); return true; }
+        catch (e) { showSaveToast("저장소 접근 실패(시크릿/용량 확인)"); return false; }
+    }
+    function safeJsonParse(raw, fallback) {
+        if (!raw) return fallback;
+        try { const parsed = JSON.parse(raw); return parsed ?? fallback; } catch (e) { return fallback; }
     }
 
-    function getWeekendsOfYear(yr) {
-        const list = [];
-        const d = new Date(yr, 0, 1);
-        while (d.getFullYear() === yr) {
-            if (d.getDay() === 6) {
-                const sat = new Date(d);
-                const sun = new Date(d);
-                sun.setDate(d.getDate() + 1);
-                const key = `${yr}-${String(sat.getMonth()+1).padStart(2,'0')}-${String(sat.getDate()).padStart(2,'0')}`;
-                const label = `${sat.getMonth()+1}/${sat.getDate()}(토) ~ ${sun.getMonth()+1}/${sun.getDate()}(일)`;
-                list.push({ key, month: sat.getMonth() + 1, label });
+    function formatDateToString(dateObj) {
+        const y = dateObj.getFullYear(); const m = dateObj.getMonth() + 1; const d = dateObj.getDate();
+        const weekDays = ['일요일', '월요일', '화요일', '수요일', '목요일', '금요일', '토요일'];
+        return `${y}년 ${m}월 ${d}일 ${weekDays[dateObj.getDay()]}`;
+    }
+    function parseDateFromKoreanFull(dStr) {
+        const m = String(dStr || "").match(/(\d{4})\s*년\s*(\d{1,2})\s*월\s*(\d{1,2})\s*일/);
+        if (!m) return null;
+        const dt = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+        dt.setHours(0, 0, 0, 0);
+        return isNaN(dt.getTime()) ? null : dt;
+    }
+    function isDateInMonth(dStr, monthLabel) {
+        const mNum = parseInt(String(monthLabel || "").replace("월", ""), 10);
+        if (!mNum) return false;
+        const match = String(dStr || "").match(/(\d{4})\s*년\s*(\d{1,2})\s*월\s*(\d{1,2})\s*일/);
+        return match ? Number(match[2]) === mNum : false;
+    }
+    function normalizeKoreanFullDate(val) {
+        const s = String(val || "").trim(); if (!s) return "";
+        const korMatch = s.match(/(\d{4})\s*년\s*(\d{1,2})\s*월\s*(\d{1,2})\s*일/);
+        if (korMatch) { const dt = new Date(Number(korMatch[1]), Number(korMatch[2]) - 1, Number(korMatch[3])); if (!isNaN(dt.getTime())) return formatDateToString(dt); }
+        const isoMatch = s.match(/^(\d{4})[-./](\d{1,2})[-./](\d{1,2})/);
+        if (isoMatch) { const dt = new Date(Number(isoMatch[1]), Number(isoMatch[2]) - 1, Number(isoMatch[3])); if (!isNaN(dt.getTime())) return formatDateToString(dt); }
+        const parsed = new Date(s); if (!isNaN(parsed.getTime())) return formatDateToString(parsed);
+        return s;
+    }
+    function normalizeScoreValue(raw) {
+        const s = String(raw ?? "").trim();
+        if (s === "10" || s.includes("참석(운동)") || s.includes("운동")) return 10;
+        if (s === "5" || s === "참석") return 5;
+        if (s === "99" || s.includes("대회")) return 99;
+        const num = Number(s); return [10, 5, 99].includes(num) ? num : 0;
+    }
+    function normalizeLogsList(logsArr) {
+        if (!Array.isArray(logsArr)) return [];
+        const uniqueMap = new Map();
+        logsArr.forEach(l => {
+            if (!l || typeof l !== "object") return;
+            const name = String(l.name ?? l.Name ?? l.회원명 ?? l.이름 ?? "").trim();
+            const date = normalizeKoreanFullDate(l.date ?? l.Date ?? l.날짜 ?? "");
+            const score = normalizeScoreValue(l.score ?? l.Score ?? l.점수 ?? "");
+            if (name && date && [10, 5, 99].includes(score)) {
+                let month = Number(l.month ?? l.Month ?? l.월) || 0;
+                if (!month) { const mMatch = date.match(/(\d+)월/); if (mMatch) month = parseInt(mMatch[1], 10); }
+                uniqueMap.set(date + "_" + name, { name, date, score, month });
             }
-            d.setDate(d.getDate() + 1);
-        }
-        return list;
+        });
+        return Array.from(uniqueMap.values());
     }
 
+    const currentYear = new Date().getFullYear(); const nextYear = currentYear + 1;
+    let globalMembers = safeJsonParse(safeStorageGet('todal_members_v26'), [...DEFAULT_MEMBERS]);
+    let globalLogs = normalizeLogsList(safeJsonParse(safeStorageGet('todal_logs_v26'), []));
+    let dateEvents = safeJsonParse(safeStorageGet('todal_events_v26'), {});
+    let saturdayVenues = safeJsonParse(safeStorageGet('todal_venues_v26'), {});
+    let yearStatsVisibility = safeJsonParse(safeStorageGet('todal_stats_year_visibility_v26'), { 2026: true, 2027: true });
+    let scheduleYearVisibility = safeJsonParse(safeStorageGet('todal_schedule_year_visibility_v26'), { [currentYear]: true, [nextYear]: true });
+    let pendingLogMap = safeJsonParse(safeStorageGet('todal_pending_logs_v26'), {});
+    let pendingAdminMap = safeJsonParse(safeStorageGet('todal_pending_admin_v26'), {});
+
+    let adminPassword = safeStorageGet('todal_admin_pwd') || "1234";
+    let isAdminLoggedIn = sessionStorage.getItem('todal_admin_logged_in') === 'true';
+    let adminSearchKeyword = ""; let editingEventKey = ""; let isSavingPendingLogs = false;
+
+    let selectedDateStr = normalizeKoreanFullDate(safeStorageGet('todal_selected_date')) || "";
+    let scheduleViewYear = Number(safeStorageGet('todal_schedule_year')) || currentYear;
+    let checkinSelectedMonth = safeStorageGet('todal_selected_month') || (String(new Date().getMonth() + 1) + "월");
+    let statsSelectedMonth = "전체"; let selectedStatsYear = currentYear; let activePaneIndex = 0;
+
+    document.getElementById('current-year-text').innerText = selectedStatsYear;
+
+    function getPendingLogCount() { return Object.keys(pendingLogMap || {}).length; }
+    function sortMembers() { if (!Array.isArray(globalMembers) || globalMembers.length === 0) globalMembers = [...DEFAULT_MEMBERS]; globalMembers.sort((a, b) => String(a.name).localeCompare(String(b.name), 'ko')); }
+    function getSaturdaysOfYears(years) {
+        const saturdays = [];
+        years.forEach(yr => { let d = new Date(yr, 0, 1); while (d.getDay() !== 6) d.setDate(d.getDate() + 1); while (d.getFullYear() === yr) { saturdays.push(formatDateToString(new Date(d))); d.setDate(d.getDate() + 7); } });
+        return saturdays;
+    }
+    const allSaturdays = getSaturdaysOfYears([currentYear, nextYear]);
+
+    function isFutureDateStr(dStr) { const dt = parseDateFromKoreanFull(dStr); if (!dt) return false; const today = new Date(); today.setHours(0, 0, 0, 0); return dt > today; }
+    function isScheduledNextYearJan(dStr) { const now = new Date(); const dt = parseDateFromKoreanFull(dStr); if (!dt) return false; return now.getMonth() === 11 && dt.getFullYear() === nextYear && dt.getMonth() === 0; }
+    function isWithinOneMonthAhead(dStr) { const dt = parseDateFromKoreanFull(dStr); if (!dt) return false; const today = new Date(); today.setHours(0, 0, 0, 0); const limit = new Date(today); limit.setDate(limit.getDate() + 31); return dt <= limit; }
+    function isScheduleYearVisible(year) { return scheduleYearVisibility[year] !== false; }
+    function getEventForDate(dStr) {
+        const targetKey = normalizeKoreanFullDate(dStr); if (!targetKey) return "";
+        if (dateEvents[targetKey]) return dateEvents[targetKey];
+        for (const [k, v] of Object.entries(dateEvents || {})) { if (normalizeKoreanFullDate(k) === targetKey && String(v || "").trim()) return String(v).trim(); }
+        return "";
+    }
+    function getVenueForDate(dStr) { const key = normalizeKoreanFullDate(dStr); return String(saturdayVenues[key] || "").trim(); }
+    function formatSaturdayTitle(dStr) {
+        const mdMatch = dStr.match(/(\d{1,2})월\s*(\d{1,2})일/);
+        const base = mdMatch ? `${mdMatch[1]}월 ${mdMatch[2]}일  토달` : dStr.replace(/^\d{4}년\s*/, '');
+        const venue = getVenueForDate(dStr);
+        return venue ? `${base} - <span class="saturday-venue-text">${venue}</span>` : base;
+    }
     function updateSwipeWrapperHeight() {
-        requestAnimationFrame(() => {
-            const w = document.getElementById('swipe-wrapper');
+        const calculate = () => {
+            const wrapper = document.getElementById('swipe-wrapper');
             const panes = [document.getElementById('pane-checkin'), document.getElementById('pane-stats')];
-            if (w && panes[activePaneIndex] && panes[activePaneIndex].scrollHeight > 0) {
-                w.style.height = (panes[activePaneIndex].scrollHeight + 20) + 'px';
+            if (wrapper && panes[activePaneIndex]) { const h = panes[activePaneIndex].scrollHeight; if (h > 0) wrapper.style.height = (h + 20) + 'px'; }
+        };
+        requestAnimationFrame(calculate); setTimeout(calculate, 80);
+    }
+    function applyStatsTabVisibility() {
+        const statsBtn = document.getElementById('tab-stats-btn'); const visible = yearStatsVisibility[selectedStatsYear] !== false;
+        if (!statsBtn) return;
+        if (!visible && !isAdminLoggedIn) { statsBtn.classList.add('hidden'); if (activePaneIndex === 1) switchTab(0); }
+        else { statsBtn.classList.remove('hidden'); statsBtn.style.opacity = visible ? '1' : '0.55'; }
+    }
+    function syncAdminUIState() {
+        const statusBar = document.getElementById('admin-status-bar'); const footerHint = document.getElementById('footer-admin-hint');
+        const adminBtn = document.getElementById('admin-open-btn'); const panel = document.getElementById('admin-panel');
+        if (isAdminLoggedIn) { statusBar.classList.remove('hidden'); footerHint.textContent = "관리자 로그인됨"; adminBtn.textContent = "⚙️ 설정창 열기/닫기"; }
+        else { statusBar.classList.add('hidden'); footerHint.textContent = "출석체크는 관리자 모드에서 가능합니다"; adminBtn.textContent = "⚙️ 관리자"; panel.classList.add('hidden'); }
+        if (!isAdminLoggedIn && !isScheduleYearVisible(scheduleViewYear)) { scheduleViewYear = currentYear; safeStorageSet('todal_schedule_year', String(scheduleViewYear)); }
+        initScheduleYearButtons(); initStatsYearButtons(); initCheckinMonthButtons(); applyStatsTabVisibility(); renderSaturdayVerticalList(); renderStats();
+    }
+    function logoutAdminMode() { isAdminLoggedIn = false; sessionStorage.removeItem('todal_admin_logged_in'); resetEventForm(); syncAdminUIState(); }
+    function hideAdminPanelOnly() { document.getElementById('admin-panel').classList.add('hidden'); updateSwipeWrapperHeight(); }
+
+    function initScheduleYearButtons() {
+        const wrap = document.getElementById('checkin-year-buttons'); if (!wrap) return; wrap.innerHTML = '';
+        [currentYear, nextYear].forEach(yr => {
+            const visible = isScheduleYearVisible(yr); if (!visible && !isAdminLoggedIn) return;
+            const btn = document.createElement('button'); btn.type = 'button'; btn.className = `year-btn ${yr === scheduleViewYear ? 'active' : ''}`;
+            btn.textContent = `${yr}년${!visible ? ' (숨김)' : ''}`;
+            btn.onclick = () => { scheduleViewYear = yr; safeStorageSet('todal_schedule_year', String(yr)); if (yr === nextYear && new Date().getMonth() === 11) { checkinSelectedMonth = "1월"; safeStorageSet('todal_selected_month', checkinSelectedMonth); } initScheduleYearButtons(); initCheckinMonthButtons(); renderSaturdayVerticalList(); };
+            wrap.appendChild(btn);
+        });
+    }
+    function initStatsYearButtons() {
+        const wrap = document.getElementById('stats-year-buttons'); if (!wrap) return; wrap.innerHTML = '';
+        [currentYear, nextYear].forEach(yr => {
+            const visible = yearStatsVisibility[yr] !== false; if (!visible && !isAdminLoggedIn) return;
+            const btn = document.createElement('button'); btn.type = 'button'; btn.className = `year-btn ${yr === selectedStatsYear ? 'active' : ''}`;
+            btn.textContent = `${yr}년${!visible ? ' (숨김)' : ''}`;
+            btn.onclick = () => { selectedStatsYear = yr; document.getElementById('current-year-text').innerText = selectedStatsYear; initStatsYearButtons(); renderStats(); };
+            wrap.appendChild(btn);
+        });
+    }
+    function initCheckinMonthButtons() {
+        const wrapper = document.getElementById('checkin-month-buttons'); wrapper.innerHTML = '';
+        const now = new Date(); const currentMonthNum = now.getMonth() + 1;
+        const allowNextMonthPreview = scheduleViewYear === currentYear || (scheduleViewYear === nextYear && currentMonthNum === 12);
+        ["1월","2월","3월","4월","5월","6월","7월","8월","9월","10월","11월","12월"].forEach(m => {
+            const mNum = parseInt(m.replace("월", ""), 10); const btn = document.createElement('button');
+            const isLockedMonth = (scheduleViewYear === currentYear && mNum > currentMonthNum + 1) || (scheduleViewYear === nextYear && !(currentMonthNum === 12 && mNum === 1) && !isAdminLoggedIn);
+            if (isLockedMonth && !allowNextMonthPreview) {
+                btn.className = 'month-btn disabled'; btn.style.background = '#f1f5f9'; btn.style.color = '#94a3b8'; btn.style.cursor = 'not-allowed'; btn.innerText = m + " 🔒";
+                btn.onclick = () => alert("아직 다가오지 않은 미래 월입니다.");
+            } else {
+                btn.className = `month-btn ${m === checkinSelectedMonth ? 'active' : ''}`; btn.innerText = m;
+                btn.onclick = () => {
+                    document.querySelectorAll('#checkin-month-buttons .month-btn:not(.disabled)').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active'); checkinSelectedMonth = m; safeStorageSet('todal_selected_month', m);
+                    const filtered = allSaturdays.filter(dStr => dStr.startsWith(scheduleViewYear + "년 ") && isDateInMonth(dStr, m));
+                    if (filtered.length > 0) {
+                        const today = new Date(); today.setHours(0, 0, 0, 0);
+                        const valid = filtered.filter(dStr => { const dt = parseDateFromKoreanFull(dStr); return dt && dt <= today; });
+                        selectedDateStr = valid.length > 0 ? valid[valid.length - 1] : filtered[0]; safeStorageSet('todal_selected_date', selectedDateStr);
+                    }
+                    renderSaturdayVerticalList();
+                };
+            }
+            wrapper.appendChild(btn);
+        });
+    }
+    function initStatsMonthButtons() {
+        const wrapper = document.getElementById('stats-month-buttons'); wrapper.innerHTML = '';
+        ["전체","1월","2월","3월","4월","5월","6월","7월","8월","9월","10월","11월","12월"].forEach(m => {
+            const btn = document.createElement('button'); btn.className = `month-btn ${m === statsSelectedMonth ? 'active' : ''}`; btn.innerText = m;
+            btn.onclick = () => { document.querySelectorAll('#stats-month-buttons .month-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); statsSelectedMonth = m; renderStats(); };
+            wrapper.appendChild(btn);
+        });
+    }
+    function renderSaturdayVerticalList() {
+        const wrapper = document.getElementById('saturday-vertical-wrapper'); const header = document.getElementById('saturday-list-header');
+        if (!wrapper) return; wrapper.innerHTML = '';
+        if (header) header.innerText = `📅 ${scheduleViewYear}년 ${checkinSelectedMonth} 토달 출석현황`;
+        if (!isScheduleYearVisible(scheduleViewYear) && !isAdminLoggedIn) { wrapper.innerHTML = `<div class="loading">${scheduleViewYear}년 일정은 숨김 처리되었습니다.</div>`; renderCheckinList(); return; }
+        const filteredSaturdays = allSaturdays.filter(dStr => dStr.startsWith(scheduleViewYear + "년 ") && isDateInMonth(dStr, checkinSelectedMonth));
+        const today = new Date(); today.setHours(0, 0, 0, 0);
+        const validSaturdays = filteredSaturdays.filter(dStr => { const dt = parseDateFromKoreanFull(dStr); return dt && dt <= today; });
+        if (!selectedDateStr || !filteredSaturdays.includes(selectedDateStr)) selectedDateStr = validSaturdays.length > 0 ? validSaturdays[validSaturdays.length - 1] : filteredSaturdays[0];
+        const dateStatsMap = {};
+        globalLogs.forEach(log => {
+            const dStr = normalizeKoreanFullDate(log.date); const sNum = Number(log.score);
+            if ([10, 5, 99].includes(sNum)) {
+                if (!dateStatsMap[dStr]) dateStatsMap[dStr] = { workout: 0, attend: 0, comp: 0, total: 0 };
+                if (sNum === 10) dateStatsMap[dStr].workout += 1; else if (sNum === 5) dateStatsMap[dStr].attend += 1; else if (sNum === 99) dateStatsMap[dStr].comp += 1;
+                dateStatsMap[dStr].total += 1;
             }
         });
-    }
-
-    function initYearButtons(containerId, activeYear, onSelect) {
-        const w = document.getElementById(containerId);
-        if (!w) return;
-        w.innerHTML = '';
-        [currentYear, nextYear].forEach(yr => {
-            const b = document.createElement('button');
-            b.type = 'button';
-            b.className = `year-btn ${yr === activeYear ? 'active' : ''}`;
-            b.textContent = `${yr}년`;
-            b.onclick = () => onSelect(yr);
-            w.appendChild(b);
+        filteredSaturdays.forEach(dStr => {
+            const btn = document.createElement('button');
+            const isFuture = isFutureDateStr(dStr); const isNextYearJanScheduled = isScheduledNextYearJan(dStr);
+            const canPreview = isWithinOneMonthAhead(dStr) || isAdminLoggedIn; const isSelected = dStr === selectedDateStr;
+            const eventTitle = getEventForDate(dStr); const st = dateStatsMap[dStr] || { workout: 0, attend: 0, comp: 0, total: 0 };
+            const titleText = formatSaturdayTitle(dStr);
+            if (isNextYearJanScheduled && !isAdminLoggedIn) {
+                btn.className = 'saturday-item-btn disabled'; btn.innerHTML = `<span class="saturday-date-text">🔒 ${titleText} (예정)</span>`;
+                btn.onclick = () => { selectedDateStr = dStr; safeStorageSet('todal_selected_date', dStr); renderSaturdayVerticalList(); };
+            } else if (isFuture && !canPreview) {
+                btn.className = 'saturday-item-btn disabled'; btn.innerHTML = `<span class="saturday-date-text">🔒 ${titleText} (예정)</span>`;
+                btn.onclick = () => alert("아직 다가오지 않은 미래 날짜입니다.");
+            } else if (eventTitle) {
+                btn.className = `saturday-item-btn event-locked ${isSelected ? 'active' : ''}`;
+                btn.innerHTML = `<span class="saturday-date-text">🔒 ${titleText}</span><span class="saturday-event-note">${eventTitle}</span>`;
+                btn.onclick = () => { selectedDateStr = dStr; safeStorageSet('todal_selected_date', dStr); renderSaturdayVerticalList(); };
+            } else {
+                btn.className = `saturday-item-btn ${isSelected ? 'active' : ''}`;
+                btn.innerHTML = `<span class="saturday-date-text">${isFuture ? '🔒 ' : ''}${titleText}</span><span class="saturday-stat-badge">${isFuture ? '예정 (출석체크 잠금)' : `총 ${st.total}명 (참석(운동): ${st.workout}, 참석: ${st.attend}, 대회: ${st.comp})`}</span>`;
+                btn.onclick = () => { selectedDateStr = dStr; safeStorageSet('todal_selected_date', dStr); renderSaturdayVerticalList(); };
+            }
+            wrapper.appendChild(btn);
         });
+        renderCheckinList();
     }
-
-    function initMonthButtons(containerId, months, currentVal, onSelect) {
-        const w = document.getElementById(containerId);
-        if (!w) return;
-        w.innerHTML = '';
-        months.forEach(m => {
-            const b = document.createElement('button');
-            b.type = 'button';
-            b.className = `month-btn ${m === currentVal ? 'active' : ''}`;
-            b.textContent = m;
-            b.onclick = () => onSelect(m);
-            w.appendChild(b);
-        });
-    }
-
-    function renderWeekendList() {
-        const header = document.getElementById('weekend-list-header');
-        const wrap = document.getElementById('weekend-vertical-wrapper');
-        if (!wrap) return;
-        header.innerText = `📅 ${scheduleViewYear}년 ${checkinSelectedMonth} 토달 출석현황`;
-
-        const mNum = parseInt(checkinSelectedMonth, 10);
-        const items = getWeekendsOfYear(scheduleViewYear).filter(w => w.month === mNum);
-        if (!items.some(w => w.key === selectedWeekendKey)) {
-            selectedWeekendKey = items[0] ? items[0].key : "";
+    function renderCheckinList() {
+        const listEl = document.getElementById('member-list');
+        if (!selectedDateStr) { listEl.innerHTML = "<div class='loading'>선택된 토요일이 없습니다.</div>"; return; }
+        const eventTitle = getEventForDate(selectedDateStr); const isFuture = isFutureDateStr(selectedDateStr);
+        const normalizedSelected = normalizeKoreanFullDate(selectedDateStr);
+        const dayLogs = globalLogs.filter(l => normalizeKoreanFullDate(l.date) === normalizedSelected);
+        const scoreMap = new Map(dayLogs.map(l => [l.name, l.score]));
+        const workoutNames = [], attendNames = [], compNames = [];
+        sortMembers();
+        globalMembers.forEach(m => { const sc = scoreMap.get(m.name); if (sc === 10) workoutNames.push(m.name); else if (sc === 5) attendNames.push(m.name); else if (sc === 99) compNames.push(m.name); });
+        const makeColHtml = (cls, title, sub, names) => `<div class="checkin-column-box ${cls}"><div class="checkin-column-title">${title}<span class="checkin-column-sub">${sub}</span></div><div class="checkin-column-names">${names.length ? names.map((n, i) => `<div class="checkin-name-item ${isAdminLoggedIn && !isFuture ? 'admin-clickable' : ''}" ${isAdminLoggedIn && !isFuture ? `onclick="setScore('${n}', 0)"` : ''}><span class="checkin-item-num">${i + 1}.</span><span>${n}</span></div>`).join('') : `<div style="color:#94a3b8; text-align:center; padding:6px 0;">없음</div>`}</div></div>`;
+        let html = `<div class="saturday-list-title" style="margin-bottom:6px;">📍 ${formatSaturdayTitle(selectedDateStr)}</div>${eventTitle ? `<div class="event-banner">📌 ${eventTitle} (공식대회·행사로 출석체크 제한)</div>` : ''}${isFuture ? `<div class="event-banner">🔒 예정된 일정입니다. 출석체크는 잠겨 있습니다.</div>` : ''}<div class="checkin-triple-container">${makeColHtml('col-workout', '참석(운동)', `${workoutNames.length}명`, workoutNames)}${makeColHtml('col-attend', '참석', `${attendNames.length}명`, attendNames)}${makeColHtml('col-comp', '대회', `${compNames.length}명`, compNames)}</div>`;
+        if (isAdminLoggedIn && !eventTitle && !isFuture) {
+            const pendingCount = getPendingLogCount(); const statusClass = pendingCount > 0 ? 'dirty' : '';
+            const statusLabel = isSavingPendingLogs ? '시트에 저장 중...' : (pendingCount > 0 ? `미저장 변경 ${pendingCount}건 (저장 버튼을 눌러야 반영)` : '모두 저장됨 (변경사항 없음)');
+            const btnDisabled = isSavingPendingLogs || pendingCount === 0 ? 'disabled' : '';
+            const btnLabel = isSavingPendingLogs ? '저장 중...' : (pendingCount > 0 ? `💾 저장 (${pendingCount})` : '💾 저장');
+            html += `<div class="save-action-bar sticky"><div class="save-status-text ${statusClass}">${statusLabel}</div><button type="button" class="save-logs-btn" onclick="savePendingLogsToServer()" ${btnDisabled}>${btnLabel}</button></div><div class="search-box-container"><input type="text" class="search-input" placeholder="회원 이름 검색..." value="${adminSearchKeyword}" oninput="adminSearchKeyword = this.value.trim(); renderCheckinList();"></div>`;
+            const filteredMembers = globalMembers.filter(m => !adminSearchKeyword || m.name.includes(adminSearchKeyword));
+            html += filteredMembers.map((m, idx) => {
+                const cur = scoreMap.get(m.name) || 0; const pendingKey = normalizedSelected + "_" + m.name;
+                const pendingItem = pendingLogMap[pendingKey]; const isPending = Boolean(pendingItem);
+                const isPendingCancel = isPending && Number(pendingItem.score) === 0;
+                return `<div class="member-card ${isPending ? 'pending-change' : ''}"><div class="member-info"><span class="member-index">${idx + 1}</span><span class="member-name">${m.name}${isPending ? ' *' : ''}</span></div><div class="btn-group"><button type="button" class="${cur === 10 ? 'active-score' : ''}" onclick="setScore('${m.name}', 10)">운동(10)</button><button type="button" class="${cur === 5 ? 'active-score' : ''}" onclick="setScore('${m.name}', 5)">참석(5)</button><button type="button" class="${cur === 99 ? 'active-score' : ''}" onclick="setScore('${m.name}', 99)">대회(10)</button><button type="button" class="${isPendingCancel ? 'active-cancel' : ''}" onclick="setScore('${m.name}', 0)">취소</button></div></div>`;
+            }).join('');
+            html += `<button type="button" class="save-logs-btn full" onclick="savePendingLogsToServer()" ${btnDisabled}>${isSavingPendingLogs ? '시트에 저장 중...' : (pendingCount > 0 ? `💾 출석체크 저장 (${pendingCount}건)` : '💾 출석체크 저장 (변경사항 없음)')}</button>`;
         }
-
-        wrap.innerHTML = '';
-        items.forEach(w => {
-            const b = document.createElement('button');
-            b.type = 'button';
-            b.className = `weekend-item-btn ${w.key === selectedWeekendKey ? 'active' : ''}`;
-            const dayLogs = globalLogs.filter(l => l.weekendKey === w.key);
-            const satCnt = dayLogs.filter(l => l.type === 'sat').length;
-            const sunCnt = dayLogs.filter(l => l.type === 'sun').length;
-            const evtCnt = dayLogs.filter(l => l.type === 'evt').length;
-            b.innerHTML = `<span class="weekend-date-text">${w.label}</span><span class="weekend-stat-badge">토 ${satCnt} · 일 ${sunCnt} · 대회 ${evtCnt}</span>`;
-            b.onclick = () => {
-                selectedWeekendKey = w.key;
-                renderWeekendList();
-            };
-            wrap.appendChild(b);
-        });
-        renderCheckinColumns();
+        listEl.innerHTML = html; updateSwipeWrapperHeight();
     }
-
-    function renderCheckinColumns() {
-        const el = document.getElementById('member-list');
-        const dayLogs = globalLogs.filter(l => l.weekendKey === selectedWeekendKey);
-        const sat = dayLogs.filter(l => l.type === 'sat').map(l => l.name);
-        const sun = dayLogs.filter(l => l.type === 'sun').map(l => l.name);
-        const evt = dayLogs.filter(l => l.type === 'evt').map(l => l.name);
-
-        const col = (cls, title, names) => `
-            <div class="checkin-column-box ${cls}">
-                <div class="checkin-column-title">${title}<span class="checkin-column-sub">${names.length}명</span></div>
-                <div class="checkin-column-names">
-                    ${names.length ? names.map((n, i) => `<div class="checkin-name-item"><span class="checkin-item-num">${i+1}.</span><span>${n}</span></div>`).join('') : '<div style="color:#94a3b8;text-align:center;">없음</div>'}
-                </div>
-            </div>
-        `;
-        el.innerHTML = `<div class="checkin-triple-container">${col('col-sat','토요달리기',sat)}${col('col-sun','일요운동',sun)}${col('col-evt','대회',evt)}</div>`;
-        updateSwipeWrapperHeight();
+    function setScore(name, score) {
+        if (!isAdminLoggedIn) return alert("관리자 모드에서만 출석체크가 가능합니다.");
+        if (isFutureDateStr(selectedDateStr)) return alert("미래 날짜는 출석체크할 수 없습니다.");
+        const normalizedDate = normalizeKoreanFullDate(selectedDateStr);
+        const mMatch = normalizedDate.match(/(\d+)월/); const month = mMatch ? Number(mMatch[1]) : 0;
+        globalLogs = globalLogs.filter(l => !(l.name === name && normalizeKoreanFullDate(l.date) === normalizedDate));
+        if ([10, 5, 99].includes(score)) globalLogs.push({ name, date: normalizedDate, score, month });
+        pendingLogMap[normalizedDate + "_" + name] = { name, date: normalizedDate, score, month, ts: Date.now() };
+        safeStorageSet('todal_logs_v26', JSON.stringify(globalLogs)); safeStorageSet('todal_pending_logs_v26', JSON.stringify(pendingLogMap));
+        showSaveToast(score === 0 ? `${name} 취소 선택됨 (저장 필요)` : `${name} 출석 선택됨 (저장 필요)`);
+        renderSaturdayVerticalList(); renderStats();
     }
-
+    async function savePendingLogsToServer() {
+        if (!isAdminLoggedIn) return alert("관리자 모드에서만 저장할 수 있습니다.");
+        const entries = Object.entries(pendingLogMap || {});
+        if (entries.length === 0 || isSavingPendingLogs) return;
+        isSavingPendingLogs = true; renderCheckinList();
+        let successCount = 0, failCount = 0;
+        for (const [key, item] of entries) {
+            if (!item || typeof item !== "object") { delete pendingLogMap[key]; continue; }
+            try {
+                await postToAppsScript({ action: "saveLog", name: item.name, date: normalizeKoreanFullDate(item.date), score: Number(item.score) || 0, month: Number(item.month) || 0 });
+                const latest = pendingLogMap[key]; if (latest && latest.ts === item.ts) delete pendingLogMap[key];
+                successCount += 1;
+            } catch (e) { console.warn("출석 저장 실패:", key, e); failCount += 1; }
+        }
+        safeStorageSet('todal_pending_logs_v26', JSON.stringify(pendingLogMap));
+        isSavingPendingLogs = false;
+        if (failCount > 0) { showSaveToast(`저장 ${successCount}건 완료 / ${failCount}건 실패`); alert(`일부 항목(${failCount}건) 저장에 실패했습니다.`); }
+        else showSaveToast(`출석체크 ${successCount}건 저장 완료`);
+        renderSaturdayVerticalList(); renderStats();
+    }
     function renderStats() {
-        const listEl = document.getElementById('stats-list');
+        const listEl = document.getElementById('stats-list'); const dateBox = document.getElementById('stats-current-date-text');
         document.getElementById('current-year-text').innerText = selectedStatsYear;
-        document.getElementById('stats-current-date-text').innerText = `[ ${selectedStatsYear}년 ${statsSelectedMonth} 누적현황 ]`;
-
-        const ruleHtml = `
-            <div class="score-rule-box">
-                <span class="score-rule-badge sat">토요달리기(+10점)</span>
-                <span class="score-rule-badge sun">일요운동(+10점)</span>
-                <span class="score-rule-badge evt">대회(+10점)</span>
-            </div>
-        `;
-
-        const yearLogs = globalLogs.filter(l => String(l.weekendKey || '').startsWith(selectedStatsYear + '-'));
+        if (yearStatsVisibility[selectedStatsYear] === false && !isAdminLoggedIn) {
+            dateBox.innerText = `[ ${selectedStatsYear}년 누적현황 숨김 ]`; listEl.innerHTML = `<div class="loading">관리자에 의해 ${selectedStatsYear}년 누적현황이 숨김 처리되었습니다.</div>`; updateSwipeWrapperHeight(); return;
+        }
+        dateBox.innerText = `[ ${selectedStatsYear}년 ${statsSelectedMonth} 누적현황 ]`;
+        const ruleHtml = `<div class="score-rule-box"><span class="score-rule-badge w">운동참석(+10점)</span><span class="score-rule-badge a">참석(+5점)</span><span class="score-rule-badge c">대회(+10점)</span></div>`;
+        const yearLogs = globalLogs.filter(l => String(l.date || "").startsWith(selectedStatsYear + "년"));
         const statMap = new Map();
-
-        globalMembers.forEach(m => {
-            statMap.set(m.name, { name: m.name, sat: 0, sun: 0, evt: 0, pts: 0 });
-        });
-
+        globalMembers.forEach(m => { statMap.set(m.name, { name: m.name, w: 0, a: 0, c: 0, pts: 0 }); });
         yearLogs.forEach(l => {
             if (statsSelectedMonth !== "전체" && (l.month + "월") !== statsSelectedMonth) return;
-            if (!statMap.has(l.name)) statMap.set(l.name, { name: l.name, sat: 0, sun: 0, evt: 0, pts: 0 });
+            if (!statMap.has(l.name)) statMap.set(l.name, { name: l.name, w: 0, a: 0, c: 0, pts: 0 });
             const st = statMap.get(l.name);
-            if (l.type === 'sat') st.sat++;
-            else if (l.type === 'sun') st.sun++;
-            else if (l.type === 'evt') st.evt++;
-            st.pts += 10;
+            if (l.score === 10) { st.w += 1; st.pts += 10; } else if (l.score === 5) { st.a += 1; st.pts += 5; } else if (l.score === 99) { st.c += 1; st.pts += 10; }
         });
-
-        const rows = Array.from(statMap.values())
-            .filter(r => r.sat + r.sun + r.evt > 0)
-            .sort((a, b) => b.pts - a.pts || a.name.localeCompare(b.name, 'ko'));
-
+        const rows = Array.from(statMap.values()).filter(r => r.w + r.a + r.c > 0).sort((a, b) => b.pts - a.pts || b.w - a.w || a.name.localeCompare(b.name, 'ko'));
         let tableHtml = '';
-        if (rows.length) {
-            let prev = null, rank = 0;
-            const ranked = rows.map(r => {
-                if (prev === null || r.pts < prev) { rank++; prev = r.pts; }
-                return { ...r, rank };
-            });
-            tableHtml = `
-                <div class="excel-sheet-wrap">
-                    <table class="stats-excel-table">
-                        <thead><tr><th class="col-rank">순위</th><th class="col-name">이름</th><th class="col-sat">토요</th><th class="col-sun">일요</th><th class="col-evt">대회</th><th class="col-pts">점수</th></tr></thead>
-                        <tbody>
-                            ${ranked.map(r => `<tr class="${r.rank === 1 ? 'top-1' : ''}"><td class="col-rank">${r.rank}</td><td class="col-name">${r.name}</td><td class="col-sat">${r.sat}</td><td class="col-sun">${r.sun}</td><td class="col-evt">${r.evt}</td><td class="col-pts">${r.pts}</td></tr>`).join('')}
-                        </tbody>
-                    </table>
-                </div>
-            `;
-        } else {
-            tableHtml = `<div class="excel-sheet-wrap" style="padding:14px;text-align:center;color:#64748b;font-weight:700;">기록이 없습니다.</div>`;
+        if (rows.length === 0) tableHtml = `<div class="loading">${selectedStatsYear}년 ${statsSelectedMonth} 집계 기록이 없습니다.</div>`;
+        else {
+            let prevPts = null, currentRank = 0;
+            const rankedRows = rows.map((r, i) => { if (prevPts === null || r.pts < prevPts) { currentRank = i + 1; prevPts = r.pts; } return { ...r, rank: currentRank }; });
+            tableHtml = `<div class="excel-sheet-wrap"><table class="stats-excel-table"><thead><tr><th class="col-rank">순위</th><th class="col-name">이름</th><th class="col-w">운동</th><th class="col-a">참석</th><th class="col-c">대회</th><th class="col-pts">점수</th></tr></thead><tbody>${rankedRows.map(r => `<tr class="${r.rank === 1 ? 'top-1' : ''}"><td class="col-rank">${r.rank}</td><td class="col-name">${r.name}</td><td class="col-w">${r.w}</td><td class="col-a">${r.a}</td><td class="col-c">${r.c}</td><td class="col-pts">${r.pts}</td></tr>`).join('')}</tbody></table></div>`;
         }
-
-        listEl.innerHTML = ruleHtml + tableHtml;
-        updateSwipeWrapperHeight();
+        listEl.innerHTML = ruleHtml + tableHtml; updateSwipeWrapperHeight();
     }
-
     function switchTab(index) {
-        activePaneIndex = index;
-        const container = document.getElementById('swipe-container');
-        document.getElementById('tab-checkin-btn').classList.toggle('active', index === 0);
-        document.getElementById('tab-stats-btn').classList.toggle('active', index === 1);
-        document.getElementById('pane-checkin').classList.toggle('active-pane', index === 0);
-        document.getElementById('pane-stats').classList.toggle('active-pane', index === 1);
-        container.classList.remove('dragging');
-        container.style.transform = index === 0 ? 'translateX(0%)' : 'translateX(-50%)';
-        if (index === 0) renderWeekendList();
-        else renderStats();
+        activePaneIndex = index; const container = document.getElementById('swipe-container');
+        const checkinBtn = document.getElementById('tab-checkin-btn'); const statsBtn = document.getElementById('tab-stats-btn');
+        const statsHidden = (yearStatsVisibility[selectedStatsYear] === false && !isAdminLoggedIn);
+        if (index === 1 && statsHidden) index = 0;
+        checkinBtn.classList.toggle('active', index === 0); statsBtn.classList.toggle('active', index === 1);
+        document.getElementById('pane-checkin').classList.toggle('active-pane', index === 0); document.getElementById('pane-stats').classList.toggle('active-pane', index === 1);
+        container.classList.remove('dragging'); container.style.transform = index === 0 ? 'translateX(0%)' : 'translateX(-50%)';
+        if (index === 0) renderSaturdayVerticalList(); else { initStatsYearButtons(); renderStats(); }
         updateSwipeWrapperHeight();
     }
-
-    function logoutAdminMode() {
-        isAdminLoggedIn = false;
-        sessionStorage.removeItem('weekend_admin_logged_in');
-        document.getElementById('admin-status-bar').classList.add('hidden');
-        document.getElementById('admin-panel').classList.add('hidden');
-        document.getElementById('footer-admin-hint').textContent = "출석현황 조회 전용";
-        document.getElementById('admin-open-btn').textContent = "⚙️ 관리자";
-    }
-    function hideAdminPanelOnly() {
-        document.getElementById('admin-panel').classList.add('hidden');
-        updateSwipeWrapperHeight();
-    }
-    function changePassword() {
-        const pwd = document.getElementById('new-admin-password').value.trim();
-        if (!pwd) return showSaveToast("비밀번호를 입력하세요.");
-        adminPassword = pwd;
-        safeStorageSet('weekend_admin_pwd', pwd);
-        document.getElementById('new-admin-password').value = '';
-        showSaveToast("비밀번호가 변경되었습니다.");
-    }
-
-    document.getElementById('admin-open-btn').addEventListener('click', () => {
-        const panel = document.getElementById('admin-panel');
-        if (isAdminLoggedIn) {
-            panel.classList.toggle('hidden');
-            updateSwipeWrapperHeight();
-            return;
-        }
-        const input = prompt("관리자 비밀번호를 입력하세요.");
-        if (input === null) return;
-        if (input === adminPassword) {
-            isAdminLoggedIn = true;
-            sessionStorage.setItem('weekend_admin_logged_in', 'true');
-            document.getElementById('admin-status-bar').classList.remove('hidden');
-            document.getElementById('footer-admin-hint').textContent = "관리자 로그인됨";
-            document.getElementById('admin-open-btn').textContent = "⚙️ 설정창 열기/닫기";
-            panel.classList.remove('hidden');
-            updateSwipeWrapperHeight();
-        } else {
-            showSaveToast("비밀번호가 일치하지 않습니다.");
-        }
-    });
-
     (function bindSwipeGesture() {
-        const wrapper = document.getElementById('swipe-wrapper');
-        const container = document.getElementById('swipe-container');
-        let startX = 0, startY = 0, deltaX = 0, isHorizontal = false, tracking = false;
-        wrapper.addEventListener('touchstart', e => {
-            if (e.target.closest('.excel-sheet-wrap')) return;
-            if (e.touches.length !== 1) return;
-            startX = e.touches[0].clientX; startY = e.touches[0].clientY;
-            deltaX = 0; isHorizontal = false; tracking = true;
-            container.classList.add('dragging');
-        }, { passive: true });
-        wrapper.addEventListener('touchmove', e => {
-            if (!tracking) return;
-            const dx = e.touches[0].clientX - startX;
-            const dy = e.touches[0].clientY - startY;
-            if (!isHorizontal && Math.abs(dx) > 14 && Math.abs(dx) > Math.abs(dy) * 1.5) isHorizontal = true;
-            if (!isHorizontal) return;
-            deltaX = dx;
-            const base = activePaneIndex === 0 ? 0 : -50;
-            container.style.transform = `translateX(calc(${base}% + ${(deltaX / (wrapper.clientWidth || 1)) * 50}%))`;
-        }, { passive: true });
-        wrapper.addEventListener('touchend', () => {
-            if (!tracking) return;
-            tracking = false;
-            container.classList.remove('dragging');
-            const th = (wrapper.clientWidth || 300) * 0.24;
-            if (isHorizontal && Math.abs(deltaX) > th) {
-                if (deltaX < 0 && activePaneIndex === 0) switchTab(1);
-                else if (deltaX > 0 && activePaneIndex === 1) switchTab(0);
-                else switchTab(activePaneIndex);
-            } else switchTab(activePaneIndex);
-        });
+        const wrapper = document.getElementById('swipe-wrapper'); const container = document.getElementById('swipe-container');
+        let startX = 0, startY = 0, deltaX = 0, isHorizontalSwipe = false, tracking = false;
+        function onStart(clientX, clientY) { startX = clientX; startY = clientY; deltaX = 0; isHorizontalSwipe = false; tracking = true; container.classList.add('dragging'); }
+        function onMove(clientX, clientY, e) {
+            if (!tracking) return; const dx = clientX - startX; const dy = clientY - startY;
+            if (!isHorizontalSwipe && Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy) * 1.2) isHorizontalSwipe = true;
+            if (!isHorizontalSwipe) return; if (e && e.cancelable) e.preventDefault();
+            const statsHidden = (yearStatsVisibility[selectedStatsYear] === false && !isAdminLoggedIn);
+            deltaX = ((activePaneIndex === 0 && dx > 0) || (activePaneIndex === 1 && dx < 0) || (activePaneIndex === 0 && statsHidden)) ? dx * 0.25 : dx;
+            const basePct = activePaneIndex === 0 ? 0 : -50; const width = wrapper.clientWidth || 1;
+            container.style.transform = `translateX(calc(${basePct}% + ${(deltaX / width) * 50}%))`;
+        }
+        function onEnd() {
+            if (!tracking) return; tracking = false; container.classList.remove('dragging');
+            const threshold = (wrapper.clientWidth || 300) * 0.22;
+            if (isHorizontalSwipe && Math.abs(deltaX) > threshold) { if (deltaX < 0 && activePaneIndex === 0) switchTab(1); else if (deltaX > 0 && activePaneIndex === 1) switchTab(0); else switchTab(activePaneIndex); }
+            else switchTab(activePaneIndex);
+        }
+        wrapper.addEventListener('touchstart', e => { if (e.touches.length !== 1) return; onStart(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+        wrapper.addEventListener('touchmove', e => { if (e.touches.length !== 1) return; onMove(e.touches[0].clientX, e.touches[0].clientY, e); }, { passive: false });
+        wrapper.addEventListener('touchend', onEnd); wrapper.addEventListener('touchcancel', onEnd);
+        let mouseDown = false;
+        wrapper.addEventListener('mousedown', e => { if (e.button !== 0 || e.target.closest('button, input, select')) return; mouseDown = true; onStart(e.clientX, e.clientY); });
+        window.addEventListener('mousemove', e => { if (!mouseDown) return; onMove(e.clientX, e.clientY, null); });
+        window.addEventListener('mouseup', () => { if (!mouseDown) return; mouseDown = false; onEnd(); });
     })();
 
-    const allMonths = ["1월","2월","3월","4월","5월","6월","7월","8월","9월","10월","11월","12월"];
-    const statMonths = ["전체", ...allMonths];
+    async function postToAppsScript(payload) { return fetch(GOOGLE_SCRIPT_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload) }); }
+    async function syncAdminStateToServer(action, payload = {}, pendingKey = "") {
+        if (!GOOGLE_SCRIPT_URL) return; const ts = Date.now();
+        if (pendingKey) { pendingAdminMap[pendingKey] = ts; safeStorageSet('todal_pending_admin_v26', JSON.stringify(pendingAdminMap)); }
+        try { await postToAppsScript({ action, adminPassword, ...payload }); if (pendingKey && pendingAdminMap[pendingKey] === ts) { delete pendingAdminMap[pendingKey]; safeStorageSet('todal_pending_admin_v26', JSON.stringify(pendingAdminMap)); } }
+        catch (e) { console.warn("시트 저장 실패:", action, e); showSaveToast("시트 전송 실패 (네트워크/배포 확인)"); }
+    }
+    function onVenuePresetChange() { const preset = document.getElementById('venue-preset-select').value; const customInput = document.getElementById('venue-custom-input'); customInput.classList.toggle('hidden', preset !== 'custom'); if (preset !== 'custom') customInput.value = ''; updateSwipeWrapperHeight(); }
+    function saveSaturdayVenue() {
+        if (!isAdminLoggedIn) return alert("관리자 모드에서만 가능합니다.");
+        const dateKey = normalizeKoreanFullDate(document.getElementById('venue-date-select').value); const preset = document.getElementById('venue-preset-select').value;
+        const venue = preset === 'custom' ? document.getElementById('venue-custom-input').value.trim() : preset;
+        if (!dateKey) return; if (!venue) delete saturdayVenues[dateKey]; else saturdayVenues[dateKey] = venue;
+        safeStorageSet('todal_venues_v26', JSON.stringify(saturdayVenues)); showSaveToast("장소 저장 요청됨"); renderAdminVenueList(); renderSaturdayVerticalList(); syncAdminStateToServer("saveVenues", { venues: saturdayVenues }, "venues");
+    }
+    function removeSaturdayVenue(dateKey) { if (!isAdminLoggedIn) return; delete saturdayVenues[normalizeKoreanFullDate(dateKey)]; safeStorageSet('todal_venues_v26', JSON.stringify(saturdayVenues)); showSaveToast("장소 삭제 요청됨"); renderAdminVenueList(); renderSaturdayVerticalList(); syncAdminStateToServer("saveVenues", { venues: saturdayVenues }, "venues"); }
+    function renderAdminVenueList() {
+        const sel = document.getElementById('venue-date-select'); const list = document.getElementById('admin-venue-list');
+        sel.innerHTML = allSaturdays.map(d => `<option value="${d}">${d.replace(/요일$/, '')}</option>`).join('');
+        if (selectedDateStr && allSaturdays.includes(selectedDateStr)) sel.value = selectedDateStr;
+        const entries = Object.entries(saturdayVenues);
+        list.innerHTML = entries.length ? entries.map(([d, v]) => `<div class="admin-member-row"><span>${d.replace(/요일$/, '')} → <b class="saturday-venue-text">${v}</b></span><button type="button" onclick="removeSaturdayVenue('${d}')">삭제</button></div>`).join('') : `<div style="font-size:0.78rem; color:#94a3b8;">등록된 장소가 없습니다.</div>`;
+    }
+    function initScheduleYearControls() {
+        const sel = document.getElementById('schedule-year-select'); const vis = document.getElementById('schedule-visibility-select');
+        if (!sel || !vis) return; sel.innerHTML = [currentYear, nextYear].map(y => `<option value="${y}">${y}년 일정</option>`).join('');
+        sel.value = String(scheduleViewYear); vis.value = isScheduleYearVisible(Number(sel.value)) ? 'show' : 'hide';
+        sel.onchange = () => { vis.value = isScheduleYearVisible(Number(sel.value)) ? 'show' : 'hide'; };
+    }
+    function saveScheduleYearVisibility() {
+        if (!isAdminLoggedIn) return alert("관리자 모드에서만 가능합니다.");
+        const year = Number(document.getElementById('schedule-year-select').value); const mode = document.getElementById('schedule-visibility-select').value;
+        scheduleYearVisibility[year] = mode === 'show'; safeStorageSet('todal_schedule_year_visibility_v26', JSON.stringify(scheduleYearVisibility));
+        showSaveToast(`${year}년 일정 설정 저장 요청됨`); initScheduleYearButtons(); renderSaturdayVerticalList(); syncAdminStateToServer("saveScheduleYearVisibility", { scheduleYearVisibility }, "scheduleYearVisibility");
+    }
+    function initYearStatsControls() {
+        const yearSel = document.getElementById('stats-year-select'); const visSel = document.getElementById('year-visibility-select');
+        const years = new Set([currentYear, nextYear, 2026, 2027]);
+        globalLogs.forEach(l => { const m = String(l.date || "").match(/(\d{4})년/); if (m) years.add(Number(m[1])); });
+        const sorted = Array.from(years).sort((a, b) => b - a);
+        yearSel.innerHTML = sorted.map(y => `<option value="${y}">${y}년 누적현황</option>`).join('');
+        yearSel.value = String(selectedStatsYear); visSel.value = yearStatsVisibility[selectedStatsYear] === false ? 'hide' : 'show';
+    }
+    function onStatsYearChange() { selectedStatsYear = Number(document.getElementById('stats-year-select').value); document.getElementById('year-visibility-select').value = yearStatsVisibility[selectedStatsYear] === false ? 'hide' : 'show'; initStatsYearButtons(); applyStatsTabVisibility(); renderStats(); }
+    function saveYearStatsVisibility() {
+        if (!isAdminLoggedIn) return alert("관리자 모드에서만 가능합니다.");
+        const year = Number(document.getElementById('stats-year-select').value); const mode = document.getElementById('year-visibility-select').value;
+        yearStatsVisibility[year] = mode === 'show'; safeStorageSet('todal_stats_year_visibility_v26', JSON.stringify(yearStatsVisibility));
+        showSaveToast(`${year}년 누적현황 설정 저장 요청됨`); initStatsYearButtons(); applyStatsTabVisibility(); renderStats(); syncAdminStateToServer("saveYearVisibility", { yearStatsVisibility }, "yearStatsVisibility");
+    }
+    function resetEventForm() { editingEventKey = ""; document.getElementById('event-title-input').value = ''; document.getElementById('event-save-btn').textContent = '행사 등록'; document.getElementById('event-save-btn').style.background = '#d97706'; document.getElementById('event-cancel-btn').classList.add('hidden'); }
+    function editDateEvent(dKey) {
+        if (!isAdminLoggedIn) return alert("관리자 모드에서만 가능합니다.");
+        const normalizedKey = normalizeKoreanFullDate(dKey); editingEventKey = normalizedKey;
+        const sel = document.getElementById('event-date-select'); if (Array.from(sel.options).some(opt => opt.value === normalizedKey)) sel.value = normalizedKey;
+        const input = document.getElementById('event-title-input'); input.value = getEventForDate(normalizedKey); input.focus();
+        const saveBtn = document.getElementById('event-save-btn'); saveBtn.textContent = '수정 반영'; saveBtn.style.background = '#0284c7';
+        document.getElementById('event-cancel-btn').classList.remove('hidden'); updateSwipeWrapperHeight();
+    }
+    function cancelEventEdit() { resetEventForm(); updateSwipeWrapperHeight(); }
+    function saveDateEvent() {
+        if (!isAdminLoggedIn) return alert("관리자 모드에서만 가능합니다.");
+        const selectedKey = normalizeKoreanFullDate(document.getElementById('event-date-select').value); const title = document.getElementById('event-title-input').value.trim();
+        if (!selectedKey) return;
+        if (!title) { delete dateEvents[selectedKey]; if (editingEventKey && editingEventKey !== selectedKey) delete dateEvents[editingEventKey]; }
+        else { if (editingEventKey && editingEventKey !== selectedKey) delete dateEvents[editingEventKey]; dateEvents[selectedKey] = title; }
+        safeStorageSet('todal_events_v26', JSON.stringify(dateEvents)); showSaveToast("행사 설정 저장 요청됨"); resetEventForm(); renderAdminEventList(); renderSaturdayVerticalList(); syncAdminStateToServer("saveEvents", { events: dateEvents }, "events");
+    }
+    function removeDateEvent(dKey) { if (!isAdminLoggedIn) return; const normalizedKey = normalizeKoreanFullDate(dKey); delete dateEvents[normalizedKey]; if (editingEventKey === normalizedKey) resetEventForm(); safeStorageSet('todal_events_v26', JSON.stringify(dateEvents)); showSaveToast("행사 삭제 요청됨"); renderAdminEventList(); renderSaturdayVerticalList(); syncAdminStateToServer("saveEvents", { events: dateEvents }, "events"); }
+    function renderAdminEventList() {
+        const sel = document.getElementById('event-date-select'); const list = document.getElementById('admin-event-list'); const prevVal = sel.value;
+        sel.innerHTML = allSaturdays.map(d => `<option value="${d}">${d.replace(/요일$/, '')}</option>`).join('');
+        if (prevVal && allSaturdays.includes(prevVal)) sel.value = prevVal;
+        const entries = Object.entries(dateEvents);
+        list.innerHTML = entries.length ? entries.map(([d, t]) => `<div class="admin-member-row"><span>${d.replace(/요일$/, '')} → <b>${t}</b></span><div class="admin-row-actions"><button type="button" class="admin-edit-btn" onclick="editDateEvent('${d}')">수정</button><button type="button" onclick="removeDateEvent('${d}')">삭제</button></div></div>`).join('') : `<div style="font-size:0.78rem; color:#94a3b8;">등록된 행사가 없습니다.</div>`;
+    }
+    function changePassword() { if (!isAdminLoggedIn) return alert("관리자 모드에서만 가능합니다."); const nextPwd = document.getElementById('new-admin-password').value.trim(); if (!nextPwd) return alert("새 비밀번호를 입력하세요."); const prevPwd = adminPassword; adminPassword = nextPwd; safeStorageSet('todal_admin_pwd', nextPwd); document.getElementById('new-admin-password').value = ''; showSaveToast("비밀번호 변경 요청됨"); alert("비밀번호가 변경되었습니다."); syncAdminStateToServer("savePassword", { adminPassword: prevPwd, password: nextPwd }, "password"); }
+    function addMember() { if (!isAdminLoggedIn) return alert("관리자 모드에서만 가능합니다."); const name = document.getElementById('new-member-name').value.trim(); if (!name) return; if (globalMembers.some(m => m.name === name)) return alert("이미 등록된 회원입니다."); globalMembers.push({ name }); sortMembers(); safeStorageSet('todal_members_v26', JSON.stringify(globalMembers)); document.getElementById('new-member-name').value = ''; showSaveToast(`${name} 회원 추가 요청됨`); renderAdminMemberList(); renderSaturdayVerticalList(); syncAdminStateToServer("saveMembers", { members: globalMembers }, "members"); }
+    function removeMember(name) { if (!isAdminLoggedIn) return; if (!confirm(`${name} 회원을 삭제할까요?`)) return; globalMembers = globalMembers.filter(m => m.name !== name); safeStorageSet('todal_members_v26', JSON.stringify(globalMembers)); showSaveToast(`${name} 회원 삭제 요청됨`); renderAdminMemberList(); renderSaturdayVerticalList(); syncAdminStateToServer("saveMembers", { members: globalMembers }, "members"); }
+    function renderAdminMemberList() { const list = document.getElementById('admin-member-list'); sortMembers(); list.innerHTML = globalMembers.map(m => `<div class="admin-member-row"><span>${m.name}</span><button type="button" onclick="removeMember('${m.name}')">삭제</button></div>`).join(''); }
 
-    sortMembers();
-    initYearButtons('checkin-year-buttons', scheduleViewYear, yr => {
-        scheduleViewYear = yr;
-        safeStorageSet('weekend_schedule_year', String(yr));
-        initYearButtons('checkin-year-buttons', scheduleViewYear, arguments.callee);
-        renderWeekendList();
-    });
-    initYearButtons('stats-year-buttons', selectedStatsYear, yr => {
-        selectedStatsYear = yr;
-        renderStats();
-    });
-    initMonthButtons('checkin-month-buttons', allMonths, checkinSelectedMonth, m => {
-        checkinSelectedMonth = m;
-        safeStorageSet('weekend_selected_month', m);
-        initMonthButtons('checkin-month-buttons', allMonths, checkinSelectedMonth, arguments.callee);
-        renderWeekendList();
-    });
-    initMonthButtons('stats-month-buttons', statMonths, statsSelectedMonth, m => {
-        statsSelectedMonth = m;
-        initMonthButtons('stats-month-buttons', statMonths, statsSelectedMonth, arguments.callee);
-        renderStats();
+    const adminPanelEl = document.getElementById('admin-panel');
+    adminPanelEl.addEventListener('toggle', updateSwipeWrapperHeight, true);
+    document.getElementById('admin-open-btn').addEventListener('click', () => {
+        if (!isAdminLoggedIn) {
+            const input = prompt("관리자 비밀번호를 입력하세요:"); if (input === null) return;
+            if (input !== adminPassword) return alert("비밀번호가 일치하지 않습니다.");
+            isAdminLoggedIn = true; sessionStorage.setItem('todal_admin_logged_in', 'true');
+            syncAdminUIState(); adminPanelEl.classList.remove('hidden');
+        } else adminPanelEl.classList.toggle('hidden');
+        if (!adminPanelEl.classList.contains('hidden')) { renderAdminVenueList(); initScheduleYearControls(); initYearStatsControls(); renderAdminEventList(); renderAdminMemberList(); }
+        updateSwipeWrapperHeight();
     });
 
-    renderWeekendList();
-    renderStats();
+    function mergeLogsWithPending(serverLogs) {
+        const merged = new Map();
+        normalizeLogsList(serverLogs).forEach(l => merged.set(l.date + "_" + l.name, l));
+        Object.entries(pendingLogMap || {}).forEach(([key, p]) => {
+            if (!p || typeof p !== "object") return;
+            const normalizedDate = normalizeKoreanFullDate(p.date); const name = String(p.name || "").trim(); const score = Number(p.score);
+            if (!normalizedDate || !name) return;
+            if ([10, 5, 99].includes(score)) merged.set(normalizedDate + "_" + name, { name, date: normalizedDate, score, month: Number(p.month) || 0 });
+            else merged.delete(normalizedDate + "_" + name);
+        });
+        return Array.from(merged.values());
+    }
+    async function loadServerData() {
+        if (!GOOGLE_SCRIPT_URL) return;
+        try {
+            const res = await fetch(GOOGLE_SCRIPT_URL, { cache: "no-store" }); const data = await res.json();
+            if (Array.isArray(data.logs) && data.logs.length > 0) { globalLogs = mergeLogsWithPending(data.logs); safeStorageSet('todal_logs_v26', JSON.stringify(globalLogs)); }
+            if (!pendingAdminMap.members && Array.isArray(data.members) && data.members.length > 0) { globalMembers = data.members.map(m => typeof m === "string" ? { name: m } : m); sortMembers(); safeStorageSet('todal_members_v26', JSON.stringify(globalMembers)); }
+            if (!pendingAdminMap.venues && data.venues && typeof data.venues === "object") { saturdayVenues = data.venues; safeStorageSet('todal_venues_v26', JSON.stringify(saturdayVenues)); }
+            if (!pendingAdminMap.events && data.events && typeof data.events === "object") { dateEvents = data.events; safeStorageSet('todal_events_v26', JSON.stringify(dateEvents)); }
+            if (!pendingAdminMap.scheduleYearVisibility && data.scheduleYearVisibility && typeof data.scheduleYearVisibility === "object") { scheduleYearVisibility = data.scheduleYearVisibility; safeStorageSet('todal_schedule_year_visibility_v26', JSON.stringify(scheduleYearVisibility)); }
+            if (!pendingAdminMap.yearStatsVisibility && data.yearStatsVisibility && typeof data.yearStatsVisibility === "object") { yearStatsVisibility = data.yearStatsVisibility; safeStorageSet('todal_stats_year_visibility_v26', JSON.stringify(yearStatsVisibility)); }
+            if (!pendingAdminMap.password && typeof data.adminPassword === "string" && data.adminPassword.trim()) { adminPassword = data.adminPassword.trim(); safeStorageSet('todal_admin_pwd', adminPassword); }
+        } catch (e) { console.warn("서버 데이터 로드 실패:", e); }
+        initScheduleYearButtons(); initStatsYearButtons(); initCheckinMonthButtons(); initScheduleYearControls(); initYearStatsControls(); applyStatsTabVisibility(); renderSaturdayVerticalList(); renderStats();
+        if (!adminPanelEl.classList.contains('hidden')) { renderAdminVenueList(); renderAdminEventList(); renderAdminMemberList(); }
+    }
+
+    sortMembers(); initScheduleYearButtons(); initStatsYearButtons(); initCheckinMonthButtons(); initStatsMonthButtons(); syncAdminUIState(); loadServerData();
 </script>
 </body>
 </html>
+```[cite: 11]
