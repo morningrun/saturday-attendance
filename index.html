@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -853,10 +854,8 @@
         initScheduleYearButtons(); initStatsYearButtons(); initCheckinMonthButtons(); initScheduleYearControls(); initYearStatsControls(); applyStatsTabVisibility(); renderSaturdayVerticalList(); renderStats();
         if (!adminPanelEl.classList.contains('hidden')) { renderAdminVenueList(); renderAdminEventList(); renderAdminMemberList(); }
     }
-    window.addEventListener('beforeunload', e => { if (getPendingLogCount() > 0) { e.preventDefault(); e.returnValue = ''; } });
 
     sortMembers(); initScheduleYearButtons(); initStatsYearButtons(); initCheckinMonthButtons(); initStatsMonthButtons(); syncAdminUIState(); loadServerData();
 </script>
 </body>
 </html>
-```[cite: 5, 6, 7]
