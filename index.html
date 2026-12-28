@@ -95,27 +95,6 @@
         .score-rule-badge.sun { color: #0284c7; background: #f0f9ff; border-color: #bae6fd; }
         .score-rule-badge.evt { color: #d97706; background: #fffbeb; border-color: #fde68a; }
 
-        /* 월별 요약 스트립 (세로 1~2줄) */
-        .month-strip-box { background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 8px; padding: 7px 8px; margin-bottom: 8px; }
-        .month-strip-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; font-size: 0.78rem; font-weight: 800; color: var(--primary); }
-        .stats-mode-toggle { display: inline-flex; gap: 3px; background: #e2e8f0; padding: 2px; border-radius: 6px; }
-        .stats-mode-btn { border: none; background: transparent; padding: 2px 7px; font-size: 0.7rem; font-weight: 800; border-radius: 4px; cursor: pointer; color: var(--text-sub); }
-        .stats-mode-btn.active { background: #ffffff; color: var(--accent); }
-        .month-strip-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
-        .month-strip-chip {
-            border: 1px solid #cbd5e1;
-            background: #ffffff;
-            border-radius: 6px;
-            padding: 4px 2px;
-            text-align: center;
-            cursor: pointer;
-            line-height: 1.2;
-        }
-        .month-strip-chip.active { border-color: var(--accent); background: #eff6ff; color: var(--accent); }
-        .month-strip-chip .m-lbl { display: block; font-size: 0.68rem; font-weight: 700; color: #64748b; }
-        .month-strip-chip.active .m-lbl { color: var(--accent); }
-        .month-strip-chip .m-val { display: block; font-size: 0.74rem; font-weight: 900; color: var(--primary); }
-
         .weekend-list-box { background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 8px; padding: 8px; margin-bottom: 8px; }
         .weekend-list-title { font-size: 0.85rem; font-weight: 800; color: var(--primary); margin-bottom: 6px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
         .weekend-vertical-group { display: flex; flex-direction: column; gap: 5px; }
@@ -151,8 +130,6 @@
         .stats-excel-table tbody td { padding: 6px 3px; border: 1px solid #cbd5e1; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 700; }
         .stats-excel-table tbody tr:nth-child(even) { background: #f8fafc; }
         .stats-excel-table tbody tr.top-1 { background: #fef9c3; }
-        .stats-excel-table tbody tr.clickable-row { cursor: pointer; }
-        .stats-excel-table tbody tr.selected-member-row { outline: 2px solid var(--accent); background: #eff6ff !important; }
 
         .col-rank { width: 15%; color: var(--accent); font-weight: 800; }
         .col-name { width: 21%; color: var(--primary); font-weight: 800; }
@@ -161,49 +138,6 @@
         .col-evt { width: 15%; color: #d97706; }
         .col-pts { width: 19%; background: #eff6ff; color: #1d4ed8; font-weight: 900; }
         .stats-excel-table tbody tr.top-1 .col-pts { background: #fde047; color: #0f172a; }
-
-        /* 개인 월별 한 줄 요약 바 */
-        .member-mini-box {
-            margin-top: 8px;
-            background: #f8fafc;
-            border: 1.5px solid #cbd5e1;
-            border-radius: 8px;
-            padding: 7px 8px;
-        }
-        .member-mini-top {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 6px;
-            margin-bottom: 5px;
-            font-size: 0.78rem;
-            font-weight: 800;
-        }
-        .member-mini-select {
-            flex: 1;
-            padding: 4px 6px;
-            border-radius: 6px;
-            border: 1px solid var(--border);
-            font-size: 0.78rem;
-            font-weight: 700;
-            background: #ffffff;
-        }
-        .member-mini-line {
-            display: grid;
-            grid-template-columns: repeat(12, 1fr);
-            gap: 2px;
-            text-align: center;
-            font-size: 0.66rem;
-        }
-        .member-mini-cell {
-            background: #ffffff;
-            border: 1px solid #e2e8f0;
-            border-radius: 4px;
-            padding: 3px 0;
-            line-height: 1.15;
-        }
-        .member-mini-cell span { display: block; color: #64748b; font-size: 0.6rem; }
-        .member-mini-cell strong { color: var(--primary); }
 
         .admin-panel { background: var(--primary); color: white; padding: 12px; border-radius: 10px; margin-top: 12px; margin-bottom: 10px; }
         .admin-panel h3 { margin: 0 0 8px 0; font-size: 0.92rem; color: #38bdf8; }
@@ -325,8 +259,6 @@
     let statsSelectedMonth = "전체";
     let selectedStatsYear = currentYear;
     let selectedWeekendKey = "";
-    let monthlySummaryMode = "pts";
-    let selectedMemberForMini = "";
     let activePaneIndex = 0;
 
     const allMonths = ["1월","2월","3월","4월","5월","6월","7월","8월","9월","10월","11월","12월"];
@@ -447,16 +379,6 @@
         renderStats();
     }
 
-    function setMonthlySummaryMode(mode) {
-        monthlySummaryMode = mode;
-        renderStats();
-    }
-
-    function selectMemberMini(name) {
-        selectedMemberForMini = name;
-        renderStats();
-    }
-
     function renderStats() {
         const listEl = document.getElementById('stats-list');
         document.getElementById('current-year-text').innerText = selectedStatsYear;
@@ -471,25 +393,12 @@
         `;
 
         const yearLogs = globalLogs.filter(l => String(l.weekendKey || '').startsWith(selectedStatsYear + '-'));
-        const monthTotalsPts = Array(12).fill(0);
-        const monthTotalsCnt = Array(12).fill(0);
-        const memberMonthMap = new Map();
         const statMap = new Map();
-
         globalMembers.forEach(m => {
             statMap.set(m.name, { name: m.name, sat: 0, sun: 0, evt: 0, pts: 0 });
-            memberMonthMap.set(m.name, { pts: Array(12).fill(0), cnt: Array(12).fill(0) });
         });
 
         yearLogs.forEach(l => {
-            const mIdx = (Number(l.month) || 0) - 1;
-            if (mIdx >= 0 && mIdx < 12) {
-                monthTotalsPts[mIdx] += 10;
-                monthTotalsCnt[mIdx] += 1;
-                if (!memberMonthMap.has(l.name)) memberMonthMap.set(l.name, { pts: Array(12).fill(0), cnt: Array(12).fill(0) });
-                memberMonthMap.get(l.name).pts[mIdx] += 10;
-                memberMonthMap.get(l.name).cnt[mIdx] += 1;
-            }
             if (statsSelectedMonth !== "전체" && (l.month + "월") !== statsSelectedMonth) return;
             if (!statMap.has(l.name)) statMap.set(l.name, { name: l.name, sat: 0, sun: 0, evt: 0, pts: 0 });
             const st = statMap.get(l.name);
@@ -499,27 +408,6 @@
             st.pts += 10;
         });
 
-        // 1) 월별 요약 스트립 (클릭 시 해당 월 순위로 전환)
-        const stripHtml = `
-            <div class="month-strip-box">
-                <div class="month-strip-header">
-                    <span>🗓️ 월별 요약 (클릭 시 해당 월 순위)</span>
-                    <div class="stats-mode-toggle">
-                        <button type="button" class="stats-mode-btn ${monthlySummaryMode === 'pts' ? 'active' : ''}" onclick="setMonthlySummaryMode('pts')">점수</button>
-                        <button type="button" class="stats-mode-btn ${monthlySummaryMode === 'cnt' ? 'active' : ''}" onclick="setMonthlySummaryMode('cnt')">횟수</button>
-                    </div>
-                </div>
-                <div class="month-strip-grid">
-                    ${allMonths.map((m, idx) => {
-                        const val = monthlySummaryMode === 'pts' ? monthTotalsPts[idx] : monthTotalsCnt[idx];
-                        const active = statsSelectedMonth === m ? 'active' : '';
-                        return `<button type="button" class="month-strip-chip ${active}" onclick="selectStatsMonth('${m}')"><span class="m-lbl">${m}</span><span class="m-val">${val || '-'}</span></button>`;
-                    }).join('')}
-                </div>
-            </div>
-        `;
-
-        // 2) 선택된 기간(전체 또는 특정 월) 순위표
         const rows = Array.from(statMap.values())
             .filter(r => r.sat + r.sun + r.evt > 0)
             .sort((a, b) => b.pts - a.pts || a.name.localeCompare(b.name, 'ko'));
@@ -531,18 +419,12 @@
                 if (prev === null || r.pts < prev) { rank++; prev = r.pts; }
                 return { ...r, rank };
             });
-            if (!selectedMemberForMini || !memberMonthMap.has(selectedMemberForMini)) {
-                selectedMemberForMini = ranked[0].name;
-            }
             tableHtml = `
                 <div class="excel-sheet-wrap">
                     <table class="stats-excel-table">
                         <thead><tr><th class="col-rank">순위</th><th class="col-name">이름</th><th class="col-sat">토요</th><th class="col-sun">일요</th><th class="col-evt">대회</th><th class="col-pts">점수</th></tr></thead>
                         <tbody>
-                            ${ranked.map(r => {
-                                const sel = r.name === selectedMemberForMini ? 'selected-member-row' : '';
-                                return `<tr class="clickable-row ${r.rank === 1 ? 'top-1' : ''} ${sel}" onclick="selectMemberMini('${r.name}')"><td class="col-rank">${r.rank}</td><td class="col-name">${r.name}</td><td class="col-sat">${r.sat}</td><td class="col-sun">${r.sun}</td><td class="col-evt">${r.evt}</td><td class="col-pts">${r.pts}</td></tr>`;
-                            }).join('')}
+                            ${ranked.map(r => `<tr class="${r.rank === 1 ? 'top-1' : ''}"><td class="col-rank">${r.rank}</td><td class="col-name">${r.name}</td><td class="col-sat">${r.sat}</td><td class="col-sun">${r.sun}</td><td class="col-evt">${r.evt}</td><td class="col-pts">${r.pts}</td></tr>`).join('')}
                         </tbody>
                     </table>
                 </div>
@@ -551,27 +433,7 @@
             tableHtml = `<div class="excel-sheet-wrap" style="padding:14px;text-align:center;color:#64748b;font-weight:700;">${statsSelectedMonth} 기록이 없습니다.</div>`;
         }
 
-        // 3) 선택 회원 1~12월 한 줄 요약 (세로 길이 최소)
-        const namesForSelect = globalMembers.map(m => m.name);
-        if (!selectedMemberForMini && namesForSelect.length) selectedMemberForMini = namesForSelect[0];
-        const mm = memberMonthMap.get(selectedMemberForMini) || { pts: Array(12).fill(0), cnt: Array(12).fill(0) };
-        const miniVals = monthlySummaryMode === 'pts' ? mm.pts : mm.cnt;
-
-        const memberMiniHtml = `
-            <div class="member-mini-box">
-                <div class="member-mini-top">
-                    <span>👤 개인 월별</span>
-                    <select class="member-mini-select" onchange="selectMemberMini(this.value)">
-                        ${namesForSelect.map(n => `<option value="${n}" ${n === selectedMemberForMini ? 'selected' : ''}>${n}</option>`).join('')}
-                    </select>
-                </div>
-                <div class="member-mini-line">
-                    ${miniVals.map((v, i) => `<div class="member-mini-cell"><span>${i+1}월</span><strong>${v || '-'}</strong></div>`).join('')}
-                </div>
-            </div>
-        `;
-
-        listEl.innerHTML = ruleHtml + stripHtml + tableHtml + memberMiniHtml;
+        listEl.innerHTML = ruleHtml + tableHtml;
         updateSwipeWrapperHeight();
     }
 
